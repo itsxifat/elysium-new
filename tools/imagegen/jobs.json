@@ -1,0 +1,794 @@
+[
+ {
+  "id": "linen-column-kurta-ivory-1",
+  "out": "public/images/products/linen-column-kurta/ivory-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi woman wearing an ivory white long straight linen kurta with band collar and side slits, with matching ivory white wide trousers, the kurta is ivory white, full body from head to toe, standing straight, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "linen-column-kurta-ivory-2",
+  "out": "public/images/products/linen-column-kurta/ivory-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi woman wearing an ivory white long straight linen kurta with band collar and side slits, with matching ivory white wide trousers, the kurta is ivory white, cropped chin to waist, clean fabric, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "linen-column-kurta-black-1",
+  "out": "public/images/products/linen-column-kurta/black-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi woman wearing a jet-black long straight linen kurta with band collar and side slits, with matching jet-black wide trousers, monochrome all-black look, the kurta is pitch black, full body from head to toe, standing straight, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "linen-column-kurta-black-2",
+  "out": "public/images/products/linen-column-kurta/black-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi woman wearing a jet-black long straight linen kurta with band collar and side slits, with matching jet-black wide trousers, monochrome all-black look, the kurta is pitch black, cropped chin to waist, clean fabric, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "silk-blend-long-kurta-black-1",
+  "out": "public/images/products/silk-blend-long-kurta/black-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi woman wearing a jet-black long fluid silk-blend kurta with mandarin collar, with matching jet-black trousers, monochrome all-black look, the kurta is pitch black, full body from head to toe, standing straight, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "silk-blend-long-kurta-black-2",
+  "out": "public/images/products/silk-blend-long-kurta/black-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi woman wearing a jet-black long fluid silk-blend kurta with mandarin collar, with matching jet-black trousers, monochrome all-black look, the kurta is pitch black, cropped chin to waist, clean fabric, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "silk-blend-long-kurta-stone-1",
+  "out": "public/images/products/silk-blend-long-kurta/stone-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi woman wearing a light beige long fluid silk-blend kurta with mandarin collar, with matching light beige trousers, the kurta is light beige, full body from head to toe, standing straight, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "silk-blend-long-kurta-stone-2",
+  "out": "public/images/products/silk-blend-long-kurta/stone-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi woman wearing a light beige long fluid silk-blend kurta with mandarin collar, with matching light beige trousers, the kurta is light beige, cropped chin to waist, clean fabric, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "relaxed-tailored-blazer-black-1",
+  "out": "public/images/products/relaxed-tailored-blazer/black-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi woman wearing a jet-black relaxed single-breasted wool blazer over a black t-shirt and trousers, monochrome all-black look, the blazer is pitch black, shot from head to mid-thigh, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "relaxed-tailored-blazer-black-2",
+  "out": "public/images/products/relaxed-tailored-blazer/black-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi woman wearing a jet-black relaxed single-breasted wool blazer over a black t-shirt and trousers, monochrome all-black look, the blazer is pitch black, cropped chin to waist, clean fabric, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "relaxed-tailored-blazer-ivory-1",
+  "out": "public/images/products/relaxed-tailored-blazer/ivory-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi woman wearing an ivory white relaxed single-breasted wool blazer over a plain t-shirt and trousers, the blazer is ivory white, shot from head to mid-thigh, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "relaxed-tailored-blazer-ivory-2",
+  "out": "public/images/products/relaxed-tailored-blazer/ivory-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi woman wearing an ivory white relaxed single-breasted wool blazer over a plain t-shirt and trousers, the blazer is ivory white, cropped chin to waist, clean fabric, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "wide-leg-linen-trousers-black-1",
+  "out": "public/images/products/wide-leg-linen-trousers/black-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi woman wearing jet-black high-waisted wide-leg linen trousers with a front pleat, and a tucked-in black top, monochrome all-black look, the trousers are pitch black, full body from head to toe, standing straight, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "wide-leg-linen-trousers-black-2",
+  "out": "public/images/products/wide-leg-linen-trousers/black-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi woman wearing jet-black high-waisted wide-leg linen trousers with a front pleat, and a tucked-in black top, monochrome all-black look, the trousers are pitch black, cropped chin to waist, clean fabric, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "wide-leg-linen-trousers-stone-1",
+  "out": "public/images/products/wide-leg-linen-trousers/stone-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi woman wearing light beige high-waisted wide-leg linen trousers with a front pleat, and a tucked-in plain top, the trousers are light beige, full body from head to toe, standing straight, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "wide-leg-linen-trousers-stone-2",
+  "out": "public/images/products/wide-leg-linen-trousers/stone-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi woman wearing light beige high-waisted wide-leg linen trousers with a front pleat, and a tucked-in plain top, the trousers are light beige, cropped chin to waist, clean fabric, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "fine-merino-crew-neck-ivory-1",
+  "out": "public/images/products/fine-merino-crew-neck/ivory-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi woman wearing an ivory white fine-knit merino crew neck sweater tucked into trousers, the sweater is ivory white, shot from head to mid-thigh, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "fine-merino-crew-neck-ivory-2",
+  "out": "public/images/products/fine-merino-crew-neck/ivory-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi woman wearing an ivory white fine-knit merino crew neck sweater tucked into trousers, the sweater is ivory white, cropped chin to waist, clean fabric, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "fine-merino-crew-neck-grey-melange-1",
+  "out": "public/images/products/fine-merino-crew-neck/grey-melange-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi woman wearing a heather grey fine-knit merino crew neck sweater tucked into trousers, the sweater is heather grey, shot from head to mid-thigh, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "fine-merino-crew-neck-grey-melange-2",
+  "out": "public/images/products/fine-merino-crew-neck/grey-melange-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi woman wearing a heather grey fine-knit merino crew neck sweater tucked into trousers, the sweater is heather grey, cropped chin to waist, clean fabric, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "fine-merino-crew-neck-black-1",
+  "out": "public/images/products/fine-merino-crew-neck/black-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi woman wearing a jet-black fine-knit merino crew neck sweater tucked into trousers, monochrome all-black look, the sweater is pitch black, shot from head to mid-thigh, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "fine-merino-crew-neck-black-2",
+  "out": "public/images/products/fine-merino-crew-neck/black-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi woman wearing a jet-black fine-knit merino crew neck sweater tucked into trousers, monochrome all-black look, the sweater is pitch black, cropped chin to waist, clean fabric, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "poplin-oversized-shirt-white-1",
+  "out": "public/images/products/poplin-oversized-shirt/white-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi woman wearing a pure white oversized cotton poplin shirt with a long curved hem, over trousers, the shirt is pure white, shot from head to mid-thigh, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "poplin-oversized-shirt-white-2",
+  "out": "public/images/products/poplin-oversized-shirt/white-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi woman wearing a pure white oversized cotton poplin shirt with a long curved hem, over trousers, the shirt is pure white, cropped chin to waist, clean fabric, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "poplin-oversized-shirt-black-1",
+  "out": "public/images/products/poplin-oversized-shirt/black-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi woman wearing a jet-black oversized cotton poplin shirt with a long curved hem, over trousers, monochrome all-black look, the shirt is pitch black, shot from head to mid-thigh, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "poplin-oversized-shirt-black-2",
+  "out": "public/images/products/poplin-oversized-shirt/black-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi woman wearing a jet-black oversized cotton poplin shirt with a long curved hem, over trousers, monochrome all-black look, the shirt is pitch black, cropped chin to waist, clean fabric, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "cropped-cotton-jacket-black-1",
+  "out": "public/images/products/cropped-cotton-jacket/black-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi woman wearing a jet-black boxy cropped heavy cotton jacket with stand collar, over a black top, monochrome all-black look, the jacket is pitch black, shot from head to mid-thigh, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "cropped-cotton-jacket-black-2",
+  "out": "public/images/products/cropped-cotton-jacket/black-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi woman wearing a jet-black boxy cropped heavy cotton jacket with stand collar, over a black top, monochrome all-black look, the jacket is pitch black, cropped chin to waist, clean fabric, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "linen-panjabi-ivory-1",
+  "out": "public/images/products/linen-panjabi/ivory-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man wearing an ivory white knee-length linen panjabi with band collar, with pyjama trousers, the panjabi is ivory white, full body from head to toe, standing straight, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "linen-panjabi-ivory-2",
+  "out": "public/images/products/linen-panjabi/ivory-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi man wearing an ivory white knee-length linen panjabi with band collar, with pyjama trousers, the panjabi is ivory white, cropped chin to waist, clean fabric, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "linen-panjabi-black-1",
+  "out": "public/images/products/linen-panjabi/black-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man wearing a jet-black knee-length linen panjabi with band collar, with pyjama trousers, monochrome all-black look, the panjabi is pitch black, full body from head to toe, standing straight, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "linen-panjabi-black-2",
+  "out": "public/images/products/linen-panjabi/black-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi man wearing a jet-black knee-length linen panjabi with band collar, with pyjama trousers, monochrome all-black look, the panjabi is pitch black, cropped chin to waist, clean fabric, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "linen-panjabi-stone-1",
+  "out": "public/images/products/linen-panjabi/stone-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man wearing a light beige knee-length linen panjabi with band collar, with pyjama trousers, the panjabi is light beige, full body from head to toe, standing straight, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "linen-panjabi-stone-2",
+  "out": "public/images/products/linen-panjabi/stone-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi man wearing a light beige knee-length linen panjabi with band collar, with pyjama trousers, the panjabi is light beige, cropped chin to waist, clean fabric, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "textured-cotton-panjabi-white-1",
+  "out": "public/images/products/textured-cotton-panjabi/white-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man wearing a pure white knee-length textured cotton panjabi with a short placket, with pyjama trousers, the panjabi is pure white, three-quarter length shot from head to knees, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "textured-cotton-panjabi-white-2",
+  "out": "public/images/products/textured-cotton-panjabi/white-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi man wearing a pure white knee-length textured cotton panjabi with a short placket, with pyjama trousers, the panjabi is pure white, cropped chin to waist, clean fabric, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "textured-cotton-panjabi-charcoal-1",
+  "out": "public/images/products/textured-cotton-panjabi/charcoal-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man wearing a dark charcoal grey knee-length textured cotton panjabi with a short placket, with pyjama trousers, the panjabi is dark charcoal grey, three-quarter length shot from head to knees, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "textured-cotton-panjabi-charcoal-2",
+  "out": "public/images/products/textured-cotton-panjabi/charcoal-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi man wearing a dark charcoal grey knee-length textured cotton panjabi with a short placket, with pyjama trousers, the panjabi is dark charcoal grey, cropped chin to waist, clean fabric, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "unstructured-wool-blazer-charcoal-1",
+  "out": "public/images/products/unstructured-wool-blazer/charcoal-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man wearing a dark charcoal grey unstructured wool blazer over a plain t-shirt and trousers, the blazer is dark charcoal grey, shot from head to mid-thigh, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "unstructured-wool-blazer-charcoal-2",
+  "out": "public/images/products/unstructured-wool-blazer/charcoal-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi man wearing a dark charcoal grey unstructured wool blazer over a plain t-shirt and trousers, the blazer is dark charcoal grey, cropped chin to waist, clean fabric, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "unstructured-wool-blazer-black-1",
+  "out": "public/images/products/unstructured-wool-blazer/black-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man wearing a jet-black unstructured wool blazer over a black t-shirt and trousers, monochrome all-black look, the blazer is pitch black, shot from head to mid-thigh, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "unstructured-wool-blazer-black-2",
+  "out": "public/images/products/unstructured-wool-blazer/black-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi man wearing a jet-black unstructured wool blazer over a black t-shirt and trousers, monochrome all-black look, the blazer is pitch black, cropped chin to waist, clean fabric, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "linen-camp-collar-shirt-ecru-1",
+  "out": "public/images/products/linen-camp-collar-shirt/ecru-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man wearing an ecru cream short-sleeved linen camp-collar shirt, untucked, with trousers, the shirt is ecru cream, shot from head to mid-thigh, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "linen-camp-collar-shirt-ecru-2",
+  "out": "public/images/products/linen-camp-collar-shirt/ecru-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi man wearing an ecru cream short-sleeved linen camp-collar shirt, untucked, with trousers, the shirt is ecru cream, cropped chin to waist, clean fabric, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "linen-camp-collar-shirt-black-1",
+  "out": "public/images/products/linen-camp-collar-shirt/black-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man wearing a jet-black short-sleeved linen camp-collar shirt, untucked, with trousers, monochrome all-black look, the shirt is pitch black, shot from head to mid-thigh, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "linen-camp-collar-shirt-black-2",
+  "out": "public/images/products/linen-camp-collar-shirt/black-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi man wearing a jet-black short-sleeved linen camp-collar shirt, untucked, with trousers, monochrome all-black look, the shirt is pitch black, cropped chin to waist, clean fabric, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "oxford-button-down-shirt-white-1",
+  "out": "public/images/products/oxford-button-down-shirt/white-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man wearing a pure white cotton oxford button-down shirt tucked into trousers, the shirt is pure white, shot from head to mid-thigh, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "oxford-button-down-shirt-white-2",
+  "out": "public/images/products/oxford-button-down-shirt/white-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi man wearing a pure white cotton oxford button-down shirt tucked into trousers, the shirt is pure white, cropped chin to waist, clean fabric, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "oxford-button-down-shirt-pale-grey-1",
+  "out": "public/images/products/oxford-button-down-shirt/pale-grey-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man wearing a pale light grey cotton oxford button-down shirt tucked into trousers, the shirt is pale light grey, shot from head to mid-thigh, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "oxford-button-down-shirt-pale-grey-2",
+  "out": "public/images/products/oxford-button-down-shirt/pale-grey-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi man wearing a pale light grey cotton oxford button-down shirt tucked into trousers, the shirt is pale light grey, cropped chin to waist, clean fabric, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "pleated-tailored-trousers-black-1",
+  "out": "public/images/products/pleated-tailored-trousers/black-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man wearing jet-black pleated tailored trousers with turn-ups, and a tucked-in black shirt, monochrome all-black look, the trousers are pitch black, full body from head to toe, standing straight, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "pleated-tailored-trousers-black-2",
+  "out": "public/images/products/pleated-tailored-trousers/black-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi man wearing jet-black pleated tailored trousers with turn-ups, and a tucked-in black shirt, monochrome all-black look, the trousers are pitch black, cropped chin to waist, clean fabric, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "pleated-tailored-trousers-stone-1",
+  "out": "public/images/products/pleated-tailored-trousers/stone-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man wearing light beige pleated tailored trousers with turn-ups, and a tucked-in plain shirt, the trousers are light beige, full body from head to toe, standing straight, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "pleated-tailored-trousers-stone-2",
+  "out": "public/images/products/pleated-tailored-trousers/stone-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi man wearing light beige pleated tailored trousers with turn-ups, and a tucked-in plain shirt, the trousers are light beige, cropped chin to waist, clean fabric, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "wool-overshirt-charcoal-1",
+  "out": "public/images/products/wool-overshirt/charcoal-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man wearing a dark charcoal grey brushed wool overshirt with two chest pockets over a plain t-shirt, the overshirt is dark charcoal grey, shot from head to mid-thigh, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "wool-overshirt-charcoal-2",
+  "out": "public/images/products/wool-overshirt/charcoal-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi man wearing a dark charcoal grey brushed wool overshirt with two chest pockets over a plain t-shirt, the overshirt is dark charcoal grey, cropped chin to waist, clean fabric, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "wool-overshirt-ecru-1",
+  "out": "public/images/products/wool-overshirt/ecru-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man wearing an ecru cream brushed wool overshirt with two chest pockets over a plain t-shirt, the overshirt is ecru cream, shot from head to mid-thigh, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "wool-overshirt-ecru-2",
+  "out": "public/images/products/wool-overshirt/ecru-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi man wearing an ecru cream brushed wool overshirt with two chest pockets over a plain t-shirt, the overshirt is ecru cream, cropped chin to waist, clean fabric, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "knitted-cotton-polo-black-1",
+  "out": "public/images/products/knitted-cotton-polo/black-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man wearing a jet-black knitted cotton polo shirt with open collar, tucked into trousers, monochrome all-black look, the polo shirt is pitch black, shot from head to mid-thigh, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "knitted-cotton-polo-black-2",
+  "out": "public/images/products/knitted-cotton-polo/black-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi man wearing a jet-black knitted cotton polo shirt with open collar, tucked into trousers, monochrome all-black look, the polo shirt is pitch black, cropped chin to waist, clean fabric, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "knitted-cotton-polo-ivory-1",
+  "out": "public/images/products/knitted-cotton-polo/ivory-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man wearing an ivory white knitted cotton polo shirt with open collar, tucked into trousers, the polo shirt is ivory white, shot from head to mid-thigh, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "knitted-cotton-polo-ivory-2",
+  "out": "public/images/products/knitted-cotton-polo/ivory-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi man wearing an ivory white knitted cotton polo shirt with open collar, tucked into trousers, the polo shirt is ivory white, cropped chin to waist, clean fabric, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "heavyweight-cotton-t-shirt-white-1",
+  "out": "public/images/products/heavyweight-cotton-t-shirt/white-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man wearing a pure white boxy heavyweight cotton t-shirt with trousers, the t-shirt is pure white, shot from head to mid-thigh, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "heavyweight-cotton-t-shirt-white-2",
+  "out": "public/images/products/heavyweight-cotton-t-shirt/white-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi man wearing a pure white boxy heavyweight cotton t-shirt with trousers, the t-shirt is pure white, cropped chin to waist, clean fabric, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "heavyweight-cotton-t-shirt-black-1",
+  "out": "public/images/products/heavyweight-cotton-t-shirt/black-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man wearing a jet-black boxy heavyweight cotton t-shirt with trousers, monochrome all-black look, the t-shirt is pitch black, shot from head to mid-thigh, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "heavyweight-cotton-t-shirt-black-2",
+  "out": "public/images/products/heavyweight-cotton-t-shirt/black-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi man wearing a jet-black boxy heavyweight cotton t-shirt with trousers, monochrome all-black look, the t-shirt is pitch black, cropped chin to waist, clean fabric, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "heavyweight-cotton-t-shirt-grey-melange-1",
+  "out": "public/images/products/heavyweight-cotton-t-shirt/grey-melange-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man wearing a heather grey boxy heavyweight cotton t-shirt with trousers, the t-shirt is heather grey, shot from head to mid-thigh, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "heavyweight-cotton-t-shirt-grey-melange-2",
+  "out": "public/images/products/heavyweight-cotton-t-shirt/grey-melange-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "close-up photo of a Bangladeshi man wearing a heather grey boxy heavyweight cotton t-shirt with trousers, the t-shirt is heather grey, cropped chin to waist, clean fabric, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "handwoven-cotton-stole-ivory-1",
+  "out": "public/images/products/handwoven-cotton-stole/ivory-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "still life product photo of an ivory white handwoven cotton stole with fine fringed edges, softly folded on a pale limestone surface, the stole is ivory white, soft natural window light, realistic texture, luxury brand catalogue"
+ },
+ {
+  "id": "handwoven-cotton-stole-ivory-2",
+  "out": "public/images/products/handwoven-cotton-stole/ivory-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion e-commerce photo of a Bangladeshi woman in a plain top with an ivory white handwoven cotton stole with fine fringed edges draped over her shoulders, the stole is ivory white, shot from head to waist, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "handwoven-cotton-stole-black-1",
+  "out": "public/images/products/handwoven-cotton-stole/black-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "still life product photo of a jet-black handwoven cotton stole with fine fringed edges, softly folded on a pale limestone surface, the stole is jet-black, soft natural window light, realistic texture, luxury brand catalogue"
+ },
+ {
+  "id": "handwoven-cotton-stole-black-2",
+  "out": "public/images/products/handwoven-cotton-stole/black-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion e-commerce photo of a Bangladeshi woman in a plain top with a jet-black handwoven cotton stole with fine fringed edges draped over her shoulders, monochrome all-black look, the stole is pitch black, shot from head to waist, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "cashmere-blend-shawl-charcoal-1",
+  "out": "public/images/products/cashmere-blend-shawl/charcoal-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "still life product photo of a dark charcoal grey cashmere-blend shawl, softly folded on a pale limestone surface, the shawl is dark charcoal grey, soft natural window light, realistic texture, luxury brand catalogue"
+ },
+ {
+  "id": "cashmere-blend-shawl-charcoal-2",
+  "out": "public/images/products/cashmere-blend-shawl/charcoal-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion e-commerce photo of a Bangladeshi woman in a plain top with a dark charcoal grey cashmere-blend shawl draped over her shoulders, the shawl is dark charcoal grey, shot from head to waist, plain warm grey studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "cashmere-blend-shawl-oat-1",
+  "out": "public/images/products/cashmere-blend-shawl/oat-1.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "still life product photo of an oatmeal beige cashmere-blend shawl, softly folded on a pale limestone surface, the shawl is oatmeal beige, soft natural window light, realistic texture, luxury brand catalogue"
+ },
+ {
+  "id": "cashmere-blend-shawl-oat-2",
+  "out": "public/images/products/cashmere-blend-shawl/oat-2.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion e-commerce photo of a Bangladeshi woman in a plain top with an oatmeal beige cashmere-blend shawl draped over her shoulders, the shawl is oatmeal beige, shot from head to waist, plain off-white studio backdrop, soft light, realistic fabric, sharp focus, luxury catalogue"
+ },
+ {
+  "id": "banner-hero",
+  "out": "public/images/banners/hero.jpg",
+  "size": [
+   1344,
+   768
+  ],
+  "prompt": "luxury fashion campaign photo, a Bangladeshi woman in a long ivory linen kurta standing on the right of the frame in a sunlit minimalist courtyard, pale concrete walls, palm leaf shadows, calm muted palette, 35mm film"
+ },
+ {
+  "id": "banner-lookbook",
+  "out": "public/images/banners/lookbook.jpg",
+  "size": [
+   1344,
+   768
+  ],
+  "prompt": "editorial fashion photo, a Bangladeshi man in a black linen panjabi walking past a red-brick wall with large circular openings, on the right of the frame, warm late afternoon light, deep shadows, muted tones, film grain"
+ },
+ {
+  "id": "banner-women",
+  "out": "public/images/banners/women.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion editorial portrait of a Bangladeshi woman in an ivory linen kurta and wide trousers, three-quarter length, looking away from the camera, plain warm-grey studio backdrop, soft light, minimal luxury"
+ },
+ {
+  "id": "banner-men",
+  "out": "public/images/banners/men.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion editorial portrait of a Bangladeshi man in a charcoal wool blazer over a black panjabi, three-quarter length, looking away from the camera, dark charcoal studio backdrop, soft directional light, minimal luxury"
+ },
+ {
+  "id": "banner-collection-01",
+  "out": "public/images/banners/collection-01.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion editorial photo, a Bangladeshi woman in a black linen kurta and a man in an ivory panjabi standing apart in an empty pale concrete gallery, soft daylight, minimal, monochrome palette"
+ },
+ {
+  "id": "banner-collection-01-wide",
+  "out": "public/images/banners/collection-01-wide.jpg",
+  "size": [
+   1344,
+   768
+  ],
+  "prompt": "wide fashion editorial photo, two Bangladeshi models in black and ivory minimal clothing standing apart in an empty pale concrete gallery with tall windows, soft daylight, minimal, monochrome palette"
+ },
+ {
+  "id": "banner-the-winter-edit",
+  "out": "public/images/banners/the-winter-edit.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man in a charcoal wool blazer with an oatmeal cashmere shawl over his shoulders, misty winter morning on a quiet Dhaka rooftop, soft fog, muted tones"
+ },
+ {
+  "id": "banner-the-winter-edit-wide",
+  "out": "public/images/banners/the-winter-edit-wide.jpg",
+  "size": [
+   1344,
+   768
+  ],
+  "prompt": "wide fashion photo, a Bangladeshi woman in a black wool blazer and a charcoal shawl on a misty winter morning by a quiet lake, soft fog, bare trees, muted grey tones, on the right of the frame"
+ },
+ {
+  "id": "banner-essentials",
+  "out": "public/images/banners/essentials.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "still life photo of neatly folded white and black cotton shirts and t-shirts stacked on a light oak table, soft window light, minimal, premium clothing brand"
+ },
+ {
+  "id": "banner-essentials-wide",
+  "out": "public/images/banners/essentials-wide.jpg",
+  "size": [
+   1344,
+   768
+  ],
+  "prompt": "wide still life photo of folded white, grey and black cotton t-shirts and shirts arranged in neat stacks on a long light oak table, soft window light, minimal, premium clothing brand"
+ },
+ {
+  "id": "banner-the-festive-edit",
+  "out": "public/images/banners/the-festive-edit.jpg",
+  "size": [
+   896,
+   1152
+  ],
+  "prompt": "fashion photo of a Bangladeshi man in an ivory linen panjabi in a courtyard at dusk with warm string lights behind him, warm glow, elegant festive evening, soft bokeh"
+ },
+ {
+  "id": "banner-the-festive-edit-wide",
+  "out": "public/images/banners/the-festive-edit-wide.jpg",
+  "size": [
+   1344,
+   768
+  ],
+  "prompt": "wide fashion photo, a Bangladeshi woman in a black silk kurta and a man in an ivory panjabi in a lantern-lit courtyard at dusk, warm glow, festive evening, soft bokeh, elegant and minimal"
+ }
+]

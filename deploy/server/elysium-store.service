@@ -1,0 +1,51 @@
+# Elysium storefront, https://elysium-lifestyle.bd
+# Next.js standalone server on 127.0.0.1:3700, behind nginx. Installed by deploy/server/setup.sh.
+[Unit]
+Description=Elysium storefront (elysium-lifestyle.bd)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=elysium-store
+Group=elysium-store
+WorkingDirectory=/opt/elysium-store/current
+EnvironmentFile=/etc/elysium-store/elysium-store.env
+Environment=NODE_ENV=production
+Environment=PORT=3700
+Environment=HOSTNAME=127.0.0.1
+Environment=NEXT_TELEMETRY_DISABLED=1
+Environment=NODE_OPTIONS=--max-old-space-size=512
+ExecStart=/opt/elysium-store/node/bin/node server.js
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+
+# The server is shared and short on memory: cap this app so it can never starve the others.
+MemoryHigh=700M
+MemoryMax=900M
+TasksMax=256
+LimitNOFILE=65536
+
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# .next (page cache) of each release and the uploads folder are the only writable paths.
+ReadWritePaths=/opt/elysium-store/releases /var/lib/elysium-store
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

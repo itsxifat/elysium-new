@@ -1,0 +1,21 @@
+# Local PostgreSQL for development: `npm run db:up`
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: elysium
+      POSTGRES_PASSWORD: elysium
+      POSTGRES_DB: elysium
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - elysium-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U elysium -d elysium"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  elysium-db:

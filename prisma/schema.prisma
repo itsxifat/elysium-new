@@ -1,0 +1,550 @@
+// Elysium data model. Money is stored in poisha (Int; 100 poisha = 1 taka) to avoid floating-point errors.
+// Times are stored in UTC and shown in Asia/Dhaka.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ---------------------------------------------------------------- people
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         String    @default("customer") // customer | admin
+  phone        String    @default("")
+  newsletter   Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+  addresses    Address[]
+  orders       Order[]
+  reviews      Review[]
+  contact      Contact?
+}
+
+model Session {
+  id        String   @id // sha256 of the cookie token; the raw token is never stored
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  line1     String
+  line2     String   @default("")
+  city      String // area or thana
+  region    String // district
+  postcode  String   @default("")
+  country   String   @default("Bangladesh")
+  phone     String   @default("")
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------- CRM
+
+// One record per customer, keyed by email: covers guests and account holders alike.
+model Contact {
+  id         String        @id @default(cuid())
+  email      String        @unique
+  name       String        @default("")
+  phone      String        @default("") // +8801XXXXXXXXX
+  userId     String?       @unique
+  user       User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  district   String        @default("")
+  tags       String        @default("") // comma separated, lower case
+  emailOptIn Boolean       @default(false)
+  smsOptIn   Boolean       @default(false)
+  source     String        @default("") // first-touch channel
+  owner      String        @default("") // staff member who looks after them
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  orders     Order[]
+  activities CrmActivity[]
+  tasks      CrmTask[]
+
+  @@index([phone])
+  @@index([createdAt])
+}
+
+model CrmActivity {
+  id        String   @id @default(cuid())
+  contactId String
+  contact   Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  kind      String // note | call | whatsapp | email | sms | visit
+  body      String
+  author    String
+  createdAt DateTime @default(now())
+
+  @@index([contactId, createdAt])
+}
+
+model CrmTask {
+  id        String    @id @default(cuid())
+  contactId String?
+  contact   Contact?  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  title     String
+  dueAt     DateTime
+  assignee  String    @default("")
+  done      Boolean   @default(false)
+  doneAt    DateTime?
+  author    String
+  createdAt DateTime  @default(now())
+
+  @@index([done, dueAt])
+  @@index([contactId])
+}
+
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  source    String   @default("footer")
+  createdAt DateTime @default(now())
+}
+
+// ---------------------------------------------------------------- catalogue
+
+model Collection {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  description String    @default("")
+  tone        String    @default("#D9D5CE")
+  image       String    @default("") // portrait, for tiles
+  banner      String    @default("") // wide, for the collection page
+  position    Int       @default(0)
+  products    Product[]
+}
+
+model Product {
+  id             String         @id @default(cuid())
+  slug           String         @unique
+  name           String
+  description    String         @default("")
+  details        String         @default("") // one point per line
+  sizeFit        String         @default("")
+  composition    String         @default("")
+  care           String         @default("")
+  price          Int
+  compareAt      Int?
+  cost           Int?
+  status         String         @default("draft") // active | draft | archived
+  gender         String         @default("unisex") // women | men | unisex
+  category       String
+  subcategory    String         @default("")
+  sku            String         @unique
+  tags           String         @default("")
+  badge          String         @default("")
+  seoTitle       String         @default("")
+  seoDescription String         @default("")
+  supplierId     String?
+  supplier       Supplier?      @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  variants       Variant[]
+  images         ProductImage[]
+  reviews        Review[]
+  collections    Collection[]
+  wishlistItems  WishlistItem[]
+
+  @@index([status, gender, category])
+  @@index([createdAt])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String  @default("")
+  colour    String  @default("")
+  position  Int     @default(0)
+
+  @@index([productId])
+}
+
+model Variant {
+  id           String              @id @default(cuid())
+  productId    String
+  product      Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  colour       String
+  colourHex    String
+  size         String
+  sku          String              @unique
+  stock        Int                 @default(0)
+  reorderPoint Int                 @default(3) // reorder when stock falls to this
+  reorderQty   Int                 @default(10) // suggested quantity per order
+  position     Int                 @default(0)
+  cartItems    CartItem[]
+  alerts       StockAlert[]
+  movements    StockMovement[]
+  poLines      PurchaseOrderLine[]
+
+  @@unique([productId, colour, size])
+  @@index([stock])
+}
+
+model StockAlert {
+  id         String    @id @default(cuid())
+  variantId  String
+  variant    Variant   @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  email      String
+  createdAt  DateTime  @default(now())
+  notifiedAt DateTime?
+
+  @@unique([variantId, email])
+}
+
+// ---------------------------------------------------------------- inventory
+
+// Every change to a variant's stock is recorded here, with the balance after it.
+model StockMovement {
+  id           String   @id @default(cuid())
+  variantId    String
+  variant      Variant  @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  change       Int
+  balanceAfter Int
+  reason       String // initial | sale | cancel | return | receive | adjustment | damage | count
+  reference    String   @default("") // order or purchase order number
+  note         String   @default("")
+  author       String   @default("System")
+  createdAt    DateTime @default(now())
+
+  @@index([variantId, createdAt])
+  @@index([createdAt])
+  @@index([reason, createdAt])
+}
+
+model Supplier {
+  id             String          @id @default(cuid())
+  name           String          @unique
+  contactName    String          @default("")
+  email          String          @default("")
+  phone          String          @default("")
+  address        String          @default("")
+  leadTimeDays   Int             @default(14)
+  notes          String          @default("")
+  createdAt      DateTime        @default(now())
+  products       Product[]
+  purchaseOrders PurchaseOrder[]
+}
+
+model PurchaseOrder {
+  id         String              @id @default(cuid())
+  number     String              @unique // PO-1001
+  supplierId String
+  supplier   Supplier            @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  status     String              @default("draft") // draft | ordered | partial | received | cancelled
+  note       String              @default("")
+  expectedAt DateTime?
+  orderedAt  DateTime?
+  receivedAt DateTime?
+  author     String              @default("")
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+  lines      PurchaseOrderLine[]
+
+  @@index([status])
+}
+
+model PurchaseOrderLine {
+  id        String        @id @default(cuid())
+  poId      String
+  po        PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
+  variantId String
+  variant   Variant       @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  quantity  Int
+  received  Int           @default(0)
+  unitCost  Int           @default(0)
+
+  @@unique([poId, variantId])
+  @@index([variantId])
+}
+
+// ---------------------------------------------------------------- shopping
+
+model Cart {
+  id           String     @id @default(cuid())
+  ownerKey     String     @unique // "u:<userId>" or "g:<guest token>"
+  discountCode String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  items        CartItem[]
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variantId String
+  variant   Variant  @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  quantity  Int      @default(1)
+  saved     Boolean  @default(false) // saved for later
+  createdAt DateTime @default(now())
+
+  @@unique([cartId, variantId, saved])
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  ownerKey  String
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([ownerKey, productId])
+}
+
+model Discount {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  description String    @default("")
+  type        String // percent | fixed | shipping
+  value       Int       @default(0) // percent: 10 = 10%; fixed: poisha
+  minSubtotal Int       @default(0)
+  usageLimit  Int?
+  usedCount   Int       @default(0)
+  active      Boolean   @default(true)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+// ---------------------------------------------------------------- orders
+
+model Order {
+  id             String          @id @default(cuid())
+  number         String          @unique
+  userId         String?
+  user           User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  contactId      String?
+  contact        Contact?        @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  email          String
+  status         String          @default("unfulfilled") // unfulfilled | fulfilled | delivered | cancelled
+  paymentType    String          @default("cod") // cod | bkash | nagad | card
+  paymentStatus  String          @default("pending") // pending | paid | partially_refunded | refunded | failed
+  paidAt         DateTime?
+  subtotal       Int
+  discountTotal  Int             @default(0)
+  shippingTotal  Int             @default(0)
+  vatTotal       Int             @default(0) // VAT included in the prices, not added on top
+  total          Int
+  refundedTotal  Int             @default(0)
+  discountCode   String?
+  shippingMethod String          @default("standard") // standard | express
+  deliveryZone   String          @default("dhaka") // dhaka | outside
+  source         String          @default("direct") // marketing channel of the session that ordered
+  device         String          @default("") // mobile | desktop | tablet
+  giftMessage    String          @default("")
+  paymentMethod  String
+  shipName       String
+  shipLine1      String
+  shipLine2      String          @default("")
+  shipCity       String // area or thana
+  shipRegion     String // district
+  shipPostcode   String          @default("")
+  shipCountry    String          @default("Bangladesh")
+  shipPhone      String          @default("")
+  trackingNumber String          @default("")
+  createdAt      DateTime        @default(now())
+  fulfilledAt    DateTime?
+  deliveredAt    DateTime?
+  cancelledAt    DateTime?
+  items          OrderItem[]
+  events         OrderEvent[]
+  returns        ReturnRequest[]
+
+  @@index([createdAt])
+  @@index([email])
+  @@index([status])
+  @@index([userId])
+  @@index([contactId])
+  @@index([paymentType, paymentStatus])
+}
+
+model OrderItem {
+  id          String  @id @default(cuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String?
+  variantId   String?
+  productSlug String  @default("")
+  name        String
+  colour      String
+  colourHex   String  @default("#111111")
+  size        String
+  sku         String
+  category    String  @default("")
+  price       Int
+  quantity    Int
+  returnedQty Int     @default(0)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kind      String // placed | payment | email | fulfilled | delivered | cancelled | refund | return | note
+  message   String
+  author    String   @default("System")
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+}
+
+model ReturnRequest {
+  id           String   @id @default(cuid())
+  orderId      String
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status       String   @default("requested") // requested | received | refunded | rejected
+  reason       String
+  note         String   @default("")
+  items        String // JSON: [{ orderItemId, quantity }]
+  refundAmount Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([orderId])
+  @@index([status])
+}
+
+// ---------------------------------------------------------------- reviews
+
+model Review {
+  id         String        @id @default(cuid())
+  productId  String
+  product    Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  rating     Int
+  title      String
+  body       String
+  fit        Int           @default(3) // 1 runs small … 3 true to size … 5 runs large
+  sizeBought String        @default("")
+  usualSize  String        @default("")
+  name       String
+  email      String
+  verified   Boolean       @default(false)
+  status     String        @default("pending") // pending | published | hidden
+  flagReason String        @default("")
+  helpfulYes Int           @default(0)
+  helpfulNo  Int           @default(0)
+  reply      String        @default("")
+  repliedAt  DateTime?
+  createdAt  DateTime      @default(now())
+  photos     ReviewPhoto[]
+  votes      ReviewVote[]
+
+  @@index([productId, status])
+  @@index([status])
+}
+
+model ReviewPhoto {
+  id       String @id @default(cuid())
+  reviewId String
+  review   Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  url      String
+  position Int    @default(0)
+}
+
+model ReviewVote {
+  id        String   @id @default(cuid())
+  reviewId  String
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  voterKey  String
+  helpful   Boolean
+  createdAt DateTime @default(now())
+
+  @@unique([reviewId, voterKey])
+}
+
+// ---------------------------------------------------------------- settings
+
+model StoreSettings {
+  id                    Int      @id @default(1)
+  storeName             String   @default("Elysium")
+  careEmail             String   @default("")
+  carePhone             String   @default("")
+  careHours             String   @default("Saturday to Thursday, 10 am to 8 pm")
+  freeShippingThreshold Int      @default(500000) // ৳5,000
+  dhakaRate             Int      @default(8000) // ৳80
+  outsideDhakaRate      Int      @default(15000) // ৳150
+  expressRate           Int      @default(20000) // ৳200, Dhaka only
+  vatRateBps            Int      @default(1000) // 10%, included in prices
+  vatNumber             String   @default("") // BIN shown on receipts
+  codEnabled            Boolean  @default(true)
+  codMaxTotal           Int      @default(3000000) // cash on delivery up to ৳30,000
+  bkashEnabled          Boolean  @default(true)
+  nagadEnabled          Boolean  @default(true)
+  cardEnabled           Boolean  @default(true)
+  returnWindowDays      Int      @default(7)
+  announcement          String   @default("")
+  heroEyebrow           String   @default("Winter 2026")
+  heroTitle             String   @default("Collection 01")
+  heroCtaLabel          String   @default("Discover the collection")
+  heroCtaHref           String   @default("/collections/collection-01")
+  heroImage             String   @default("")
+  lookbookImage         String   @default("")
+  womenImage            String   @default("")
+  menImage              String   @default("")
+  reviewAutoPublish     Boolean  @default(true)
+  reviewHoldLinks       Boolean  @default(true)
+  reviewHoldService     Boolean  @default(true)
+  nextOrderNumber       Int      @default(100100)
+  nextPoNumber          Int      @default(1001)
+  updatedAt             DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------- analytics
+
+// First-party, cookieless traffic counts, aggregated per day (Dhaka time). No personal data.
+model TrafficDaily {
+  day          DateTime @db.Date
+  source       String // direct | organic | social | paid | email | referral
+  device       String // mobile | desktop | tablet
+  sessions     Int      @default(0)
+  pageviews    Int      @default(0)
+  productViews Int      @default(0)
+  addToBags    Int      @default(0)
+  checkouts    Int      @default(0)
+
+  @@id([day, source, device])
+}
+
+model ProductDaily {
+  day       DateTime @db.Date
+  productId String
+  views     Int      @default(0)
+  addToBags Int      @default(0)
+
+  @@id([day, productId])
+  @@index([productId, day])
+}
+
+// Fixed-window counters for rate limiting, shared by every app instance.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
