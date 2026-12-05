@@ -19,7 +19,7 @@ export type ShopScope = {
 const DEPARTMENTS = {
   all: { label: 'All clothing', blurb: 'The full Elysium wardrobe: outerwear, tailoring, knitwear and the pieces between.' },
   new: { label: 'New in', blurb: 'The latest arrivals from the studio, added through the season.' },
-  women: { label: 'Women', blurb: 'Considered pieces for women, in black, white and every shade between.' },
+  women: { label: 'Women', blurb: 'Considered pieces for women, from everyday kurta to festive silk.' },
   men: { label: 'Men', blurb: 'Considered pieces for men, cut to be worn for years.' },
 } as const;
 

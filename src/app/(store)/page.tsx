@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ChatIcon, LockIcon, ReturnIcon, TruckIcon } from '@/components/icons';
+import { HeroSlider } from '@/components/store/HeroSlider';
 import { ProductCard } from '@/components/store/ProductCard';
 import { RecentlyViewed } from '@/components/store/RecentlyViewed';
 import { Mark } from '@/components/ui';
 import { filterCatalog, getCatalog, getCollections } from '@/lib/catalog';
+import { getHeroSlides } from '@/lib/hero';
 import { formatMoney } from '@/lib/money';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from '@/lib/site';
 import { getSettings } from '@/lib/settings';
@@ -21,8 +23,17 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
 };
 
+/** The services strip names only the payment methods that are switched on. */
+function payNote(s: { codEnabled: boolean; bkashEnabled: boolean; nagadEnabled: boolean; cardEnabled: boolean }) {
+  const ways = [s.codEnabled && 'Cash on delivery', s.bkashEnabled && 'bKash', s.nagadEnabled && 'Nagad', s.cardEnabled && 'card'].filter((w): w is string => Boolean(w));
+  if (ways.length === 1 && s.codEnabled) return { icon: <LockIcon />, title: 'Cash on delivery', body: 'Pay when your order arrives, anywhere in Bangladesh.' };
+  const list = ways.length > 1 ? `${ways.slice(0, -1).join(', ')} or ${ways.at(-1)}` : (ways[0] ?? '');
+  return { icon: <LockIcon />, title: 'Pay your way', body: `${list.charAt(0).toUpperCase()}${list.slice(1)}.` };
+}
+
 export default async function HomePage() {
-  const [catalog, collections, settings] = await Promise.all([getCatalog(), getCollections(), getSettings()]);
+  const [catalog, collections, settings, slides] = await Promise.all([getCatalog(), getCollections(), getSettings(), getHeroSlides()]);
+  const lead = slides[0]!;
   const newest = filterCatalog(catalog, { sort: 'newest' }).items.filter((p) => !p.soldOut).slice(0, 4);
   const newIds = new Set(newest.map((p) => p.id));
   const best = filterCatalog(catalog, { sort: 'featured' }).items.filter((p) => !newIds.has(p.id) && !p.soldOut).slice(0, 4);
@@ -30,27 +41,8 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hero: campaign image full bleed, ink panel bottom-left */}
-      <section
-        aria-label={`${settings.heroEyebrow} — ${settings.heroTitle}`}
-        className="px-gutter relative flex min-h-[clamp(600px,60vw,880px)] items-end overflow-hidden pt-32 pb-[clamp(20px,2.8vw,40px)]"
-        style={{ background: 'radial-gradient(120% 90% at 62% 30%, #F0EEEA 0%, #DAD6CF 100%)' }}
-      >
-        {settings.heroImage ? (
-          <Image src={settings.heroImage} alt="" fill priority sizes="100vw" className="object-cover object-[70%_center]" />
-        ) : null}
-        <div className="dark relative flex aspect-square w-[min(400px,100%)] flex-col justify-between rounded-card bg-ink p-8 text-paper">
-          <span className="text-[12px] text-ash">{settings.heroEyebrow}</span>
-          <div className="flex flex-col items-start gap-5">
-            <h1 className="text-[clamp(36px,3.4vw,48px)] leading-none tracking-[-0.035em]">{settings.heroTitle}</h1>
-            <p className="max-w-[30ch] text-[14px] leading-relaxed text-ash">The first collection of the season, now online.</p>
-            <Link href={settings.heroCtaHref} className="arrow-link inv mt-2">
-              <span>{settings.heroCtaLabel}</span>
-              <ArrowRight />
-            </Link>
-          </div>
-        </div>
-      </section>
+      {/* Hero: campaign images full bleed, crossfading, with the ink panel bottom-left */}
+      <HeroSlider slides={slides} />
 
       {/* Brand statement */}
       <section className="px-gutter py-section flex flex-col items-center gap-7 text-center">
@@ -147,11 +139,11 @@ export default async function HomePage() {
           </>
         ) : null}
         <div className="relative flex max-w-[520px] flex-col items-start gap-5">
-          <span className="text-[12px] text-ash">Lookbook — {settings.heroEyebrow}</span>
+          <span className="text-[12px] text-ash">Lookbook — {lead.eyebrow}</span>
           <h2 id="lookbook" className="text-[clamp(36px,3.4vw,48px)] leading-[1.05] tracking-[-0.035em]">
             The season, look by look.
           </h2>
-          <Link href={settings.heroCtaHref} className="arrow-link inv mt-1">
+          <Link href={lead.ctaHref} className="arrow-link inv mt-1">
             <span>Shop the looks</span>
             <ArrowRight />
           </Link>
@@ -187,7 +179,7 @@ export default async function HomePage() {
           { icon: <TruckIcon />, title: 'Free delivery', body: `Across all 64 districts on orders over ${formatMoney(settings.freeShippingThreshold)}.` },
           { icon: <ReturnIcon />, title: `Exchanges within ${settings.returnWindowDays} days`, body: 'Swap a size or return unworn pieces.' },
           { icon: <ChatIcon />, title: 'Client care', body: `${settings.careHours}, by phone, WhatsApp or email.` },
-          { icon: <LockIcon />, title: 'Pay your way', body: 'Cash on delivery, bKash, Nagad or card.' },
+          payNote(settings),
         ].map((s) => (
           <div key={s.title} className="flex flex-col gap-2.5">
             {s.icon}

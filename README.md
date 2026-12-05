@@ -43,7 +43,7 @@ Payments run in **test mode**:
 
 ## What's in it
 
-**Storefront**: home page driven from admin settings; shop by department, category and type (`/shop/women/outerwear/coats`) with filters for colour, size, price and stock; collections; search with suggestions; product pages with gallery, live stock, size guide, fit summary, delivery estimate, restock alerts and "complete the look"; reviews with photos, fit, topic filters and helpful votes; bag with save-for-later and promo codes; one-page checkout; order confirmation and tracking; wishlist; recently viewed.
+**Storefront**: home page with a hero slideshow, driven from admin settings; shop by department, category and type (`/shop/women/outerwear/coats`) with filters for colour, size, price and stock; collections; search with suggestions; product pages with gallery, live stock, size guide, fit summary, delivery estimate, restock alerts and "complete the look"; reviews with photos, fit, topic filters and helpful votes; bag with save-for-later and promo codes; one-page checkout; order confirmation and tracking; wishlist; recently viewed.
 
 **Accounts**: sign in and register, order history, order tracking, self-service returns within the return window, saved addresses, profile and password, written reviews.
 
@@ -74,7 +74,7 @@ Payments run in **test mode**:
   - Supplier lead times, on-time rate and 12 months of received value.
 - **Products**: an editor for media upload, variants, pricing with margin, supplier, collections and a search-result preview.
 - **Reviews**: a moderation queue, bulk actions, reply templates and auto-moderation rules.
-- **Also**: discount codes, store settings (delivery rates, VAT rate, payment methods, cash-on-delivery limit) and global search.
+- **Also**: discount codes, hero slides (add, reorder, hide, mark dark images so the header turns white), store settings (delivery rates, VAT rate, payment methods, cash-on-delivery limit) and global search.
 
 **Analytics without cookies.**
 - The store sends a small beacon (`/api/t`) for page views, product views, adds to bag and checkout starts.

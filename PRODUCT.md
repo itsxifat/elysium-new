@@ -25,7 +25,7 @@ Elysium is an online store for a premium clothing brand based in Bangladesh, wit
 
 Two things set Elysium apart, both confirmed by the owner:
 
-- **Minimal, timeless design.** Clean cuts in black, white and neutrals that don't date.
+- **Minimal, timeless design.** Clean cuts and a considered palette that don't date; the range goes beyond black and white.
 - **Premium service.** Easy exchanges, careful packaging and personal help over WhatsApp.
 
 ## Operating Context

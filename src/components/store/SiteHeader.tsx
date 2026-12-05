@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { HeartIcon, MenuIcon, SearchIcon } from '@/components/icons';
 import { Logo } from '@/components/ui';
 import { cn } from '@/lib/utils';
+import { HERO_TONE_EVENT } from './hero-tone';
 import { MobileMenu } from './MobileMenu';
 import { SearchPanel } from './SearchPanel';
 import { refreshSession, useSession } from './session';
@@ -24,7 +25,16 @@ export function SiteHeader({ announcement = '' }: { announcement?: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [heroDark, setHeroDark] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+
+  // The home page slider says whether the slide behind the see-through header is dark.
+  useEffect(() => {
+    setHeroDark(document.documentElement.dataset.heroTone === 'dark');
+    const onTone = (e: Event) => setHeroDark((e as CustomEvent<string>).detail === 'dark');
+    window.addEventListener(HERO_TONE_EVENT, onTone);
+    return () => window.removeEventListener(HERO_TONE_EVENT, onTone);
+  }, []);
 
   // Publish the header's height so sticky toolbars can sit directly beneath it.
   useEffect(() => {
@@ -67,6 +77,7 @@ export function SiteHeader({ announcement = '' }: { announcement?: string }) {
   }, []);
 
   const transparent = overlay && !scrolled && !searchOpen;
+  const inverted = transparent && heroDark; // over a dark hero slide: white text and logo
   const bag = session?.bag ?? 0;
   const saved = session?.wishlist.length ?? 0;
   const isCurrent = (href: string) => pathname === href || (href !== '/' && pathname.startsWith(href + '/'));
@@ -76,9 +87,10 @@ export function SiteHeader({ announcement = '' }: { announcement?: string }) {
       <header
         ref={headerRef}
         className={cn(
-          'z-40 transition-[background-color,box-shadow] duration-200',
+          'z-40 transition-[background-color,box-shadow,color] duration-200',
           overlay ? 'fixed inset-x-0 top-0' : 'sticky top-0',
           transparent ? 'bg-transparent' : 'bg-paper',
+          inverted && 'text-paper',
           !transparent && (scrolled || searchOpen) && 'shadow-[0_1px_0_rgb(17_17_17/0.04),0_10px_28px_-14px_rgb(17_17_17/0.16)]',
         )}
       >
@@ -110,7 +122,7 @@ export function SiteHeader({ announcement = '' }: { announcement?: string }) {
           </nav>
 
           <Link href="/" aria-label="Elysium home" className="block leading-none">
-            <Logo priority />
+            <Logo priority tone={inverted ? 'white' : 'black'} />
           </Link>
 
           <div className="flex items-center justify-end gap-1 text-[13px] font-medium md:gap-6">

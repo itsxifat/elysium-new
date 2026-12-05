@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import { useActionState, useState, useTransition } from 'react';
 import { saveSettings } from '@/actions/admin-catalog';
 import { ImageField } from '@/components/admin/ImageField';
@@ -26,11 +25,6 @@ export type SettingsValues = {
   cardEnabled: boolean;
   returnWindowDays: number;
   announcement: string;
-  heroEyebrow: string;
-  heroTitle: string;
-  heroCtaLabel: string;
-  heroCtaHref: string;
-  heroImage: string;
   lookbookImage: string;
   womenImage: string;
   menImage: string;
@@ -40,10 +34,6 @@ export function SettingsForm({ settings }: { settings: SettingsValues }) {
   const [state, formAction, pending] = useActionState<FormState, FormData>(saveSettings, {});
   const [, start] = useTransition();
   const [announcement, setAnnouncement] = useState(settings.announcement);
-  const [eyebrow, setEyebrow] = useState(settings.heroEyebrow);
-  const [title, setTitle] = useState(settings.heroTitle);
-  const [cta, setCta] = useState(settings.heroCtaLabel);
-  const [hero, setHero] = useState(settings.heroImage);
   const e = state.errors ?? {};
 
   const describedBy = (k: string, help?: string) => [help ? `st-${k}-help` : '', e[k] ? `st-${k}-error` : ''].filter(Boolean).join(' ') || undefined;
@@ -125,18 +115,13 @@ export function SettingsForm({ settings }: { settings: SettingsValues }) {
               <h2 id="st-home" className="card-title">
                 Homepage
               </h2>
-              <span className="text-[12px] text-graphite">The announcement bar, the hero and the department images. Changes go live as soon as you save.</span>
-            </div>
-            <div aria-label="Preview" className="flex flex-col overflow-hidden border border-panel">
-              {announcement ? <div className="bg-ink px-4 py-2 text-center text-[11px] text-paper">{announcement}</div> : null}
-              <div className="relative flex min-h-[200px] flex-col justify-end bg-[radial-gradient(110%_80%_at_50%_30%,#3B3937_0%,#1C1B1A_100%)]">
-                {hero ? <Image src={hero} alt="" fill sizes="600px" className="object-cover" /> : null}
-                <div className="relative m-4 flex max-w-[260px] flex-col gap-2 rounded-card bg-ink p-5 text-paper">
-                  <span className="text-[11px] text-ash">{eyebrow || 'Eyebrow'}</span>
-                  <span className="text-[26px] leading-none tracking-[-0.03em]">{title || 'Title'}</span>
-                  <span className="mt-2 inline-flex h-8 items-center self-start bg-paper px-3 text-[11px] font-medium text-ink">{cta || 'Button'}</span>
-                </div>
-              </div>
+              <span className="text-[12px] text-graphite">
+                The announcement bar and the home page images. Changes go live as soon as you save. The hero slideshow is in{' '}
+                <a href="#hero-slides" className="link">
+                  Hero slides
+                </a>
+                , below.
+              </span>
             </div>
             <div>
               <div className="flex justify-between">
@@ -157,32 +142,7 @@ export function SettingsForm({ settings }: { settings: SettingsValues }) {
               />
               <FieldError id="st-announcement-error" message={e.announcement} />
             </div>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <div>
-                <label className="label" htmlFor="st-heroEyebrow">
-                  Hero eyebrow
-                </label>
-                <input id="st-heroEyebrow" name="heroEyebrow" value={eyebrow} onChange={(ev) => setEyebrow(ev.target.value)} maxLength={60} className="field" aria-invalid={e.heroEyebrow ? true : undefined} />
-                <FieldError id="st-heroEyebrow-error" message={e.heroEyebrow} />
-              </div>
-              <div>
-                <label className="label" htmlFor="st-heroTitle">
-                  Hero title
-                </label>
-                <input id="st-heroTitle" name="heroTitle" value={title} onChange={(ev) => setTitle(ev.target.value)} maxLength={60} className="field" aria-invalid={e.heroTitle ? true : undefined} />
-                <FieldError id="st-heroTitle-error" message={e.heroTitle} />
-              </div>
-              <div>
-                <label className="label" htmlFor="st-heroCtaLabel">
-                  Button label
-                </label>
-                <input id="st-heroCtaLabel" name="heroCtaLabel" value={cta} onChange={(ev) => setCta(ev.target.value)} maxLength={40} className="field" aria-invalid={e.heroCtaLabel ? true : undefined} />
-                <FieldError id="st-heroCtaLabel-error" message={e.heroCtaLabel} />
-              </div>
-              {text('heroCtaHref', 'Button link', { maxLength: 120 }, 'A store path, like /collections/collection-01')}
-            </div>
             <div className="grid grid-cols-1 gap-6 border-t border-hairline pt-5 sm:grid-cols-2">
-              <ImageField name="heroImage" label="Hero image" value={settings.heroImage} ratio="16/9" help="Wide, at least 1600 px. Keep the subject to the right." error={e.heroImage} onChange={setHero} />
               <ImageField name="lookbookImage" label="Lookbook band" value={settings.lookbookImage} ratio="16/9" help="Wide, shown above the footer story." error={e.lookbookImage} />
               <ImageField name="womenImage" label="Women department" value={settings.womenImage} help="Portrait, 4:5." error={e.womenImage} />
               <ImageField name="menImage" label="Men department" value={settings.menImage} help="Portrait, 4:5." error={e.menImage} />

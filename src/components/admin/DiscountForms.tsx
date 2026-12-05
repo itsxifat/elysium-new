@@ -67,7 +67,7 @@ export function DiscountForm() {
           </label>
           <div className="relative">
             <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[14px] text-graphite">
-              $
+              ৳
             </span>
             <input id="dc-min" name="minSubtotal" defaultValue={v.minSubtotal} inputMode="decimal" placeholder="0" className="field tabular pl-7" />
           </div>

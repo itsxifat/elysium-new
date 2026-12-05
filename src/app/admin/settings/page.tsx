@@ -1,13 +1,15 @@
+import { HeroSlidesEditor } from '@/components/admin/HeroSlidesEditor';
 import { SettingsForm } from '@/components/admin/SettingsForm';
 import { PageHeader } from '@/components/admin/ui';
 import { requireAdmin } from '@/lib/auth';
+import { getAllHeroSlides } from '@/lib/hero';
 import { getSettingsFresh } from '@/lib/settings';
 
 export const metadata = { title: 'Settings' };
 
 export default async function SettingsPage() {
   await requireAdmin();
-  const s = await getSettingsFresh();
+  const [s, slides] = await Promise.all([getSettingsFresh(), getAllHeroSlides()]);
   return (
     <>
       <PageHeader title="Settings" note="Store details, homepage, delivery, payments, VAT and returns." />
@@ -30,15 +32,13 @@ export default async function SettingsPage() {
           cardEnabled: s.cardEnabled,
           returnWindowDays: s.returnWindowDays,
           announcement: s.announcement,
-          heroEyebrow: s.heroEyebrow,
-          heroTitle: s.heroTitle,
-          heroCtaLabel: s.heroCtaLabel,
-          heroCtaHref: s.heroCtaHref,
-          heroImage: s.heroImage,
           lookbookImage: s.lookbookImage,
           womenImage: s.womenImage,
           menImage: s.menImage,
         }}
+      />
+      <HeroSlidesEditor
+        slides={slides.map((h) => ({ id: h.id, eyebrow: h.eyebrow, title: h.title, body: h.body, ctaLabel: h.ctaLabel, ctaHref: h.ctaHref, image: h.image, active: h.active, dark: h.dark }))}
       />
     </>
   );

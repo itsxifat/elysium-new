@@ -101,6 +101,10 @@ BANNERS = [
     ("essentials-wide", WIDE, "wide still life photo of folded white, grey and black cotton t-shirts and shirts arranged in neat stacks on a long light oak table, soft window light, minimal, premium clothing brand"),
     ("the-festive-edit", PORTRAIT, "fashion photo of a Bangladeshi man in an ivory linen panjabi in a courtyard at dusk with warm string lights behind him, warm glow, elegant festive evening, soft bokeh"),
     ("the-festive-edit-wide", WIDE, "wide fashion photo, a Bangladeshi woman in a black silk kurta and a man in an ivory panjabi in a lantern-lit courtyard at dusk, warm glow, festive evening, soft bokeh, elegant and minimal"),
+    # Hero slider: model in the right third, the left half quiet for the text panel.
+    ("hero-winter", WIDE, "luxury fashion campaign photo, a Bangladeshi man in a charcoal wool blazer and oatmeal cashmere shawl on a misty Dhaka rooftop in winter, on the right of the frame, soft fog, muted grey tones, 35mm film"),
+    ("hero-festive", WIDE, "luxury fashion campaign photo, a Bangladeshi woman in a long black silk kurta in a lantern-lit courtyard at dusk, on the right of the frame, warm glow, soft bokeh, 35mm film"),
+    ("hero-essentials", WIDE, "luxury fashion campaign photo, a Bangladeshi man in a crisp white cotton shirt and black trousers against a sunlit pale concrete wall, on the right of the frame, sharp window shadow, minimal, 35mm film"),
 ]
 
 

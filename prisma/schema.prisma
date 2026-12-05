@@ -514,6 +514,25 @@ model StoreSettings {
   updatedAt             DateTime @updatedAt
 }
 
+// Home page hero slides, shown in `position` order. With no active slide, the home page falls
+// back to the single hero in StoreSettings. Edits refresh the home page through the settings tag.
+model HeroSlide {
+  id        String   @id @default(cuid())
+  position  Int      @default(0)
+  active    Boolean  @default(true)
+  eyebrow   String
+  title     String
+  body      String   @default("")
+  ctaLabel  String
+  ctaHref   String
+  image     String   @default("")
+  dark      Boolean  @default(false) // dark at the top: the see-through header turns white over it
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([active, position])
+}
+
 // ---------------------------------------------------------------- analytics
 
 // First-party, cookieless traffic counts, aggregated per day (Dhaka time). No personal data.

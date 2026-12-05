@@ -157,8 +157,8 @@ def product_chains() -> list[list[dict]]:
 BANNER_PROMPTS = {
     "hero": "Luxury fashion campaign photograph. A Bangladeshi woman in a long ivory linen kurta with matching wide trousers stands in a sunlit minimalist courtyard with pale lime-plastered walls and soft palm-leaf shadows. She stands in the right third of the frame; the left half is calm, empty wall for headline text. Late morning light, muted warm palette, 35mm film look, photorealistic.",
     "lookbook": "Editorial fashion photograph. A Bangladeshi man in a black linen panjabi and black trousers walks past an old red-brick wall with deep shadows, in the right third of the frame; the left side is quiet wall. Warm late-afternoon light, muted tones, fine film grain, photorealistic.",
-    "women": "Fashion editorial portrait. A Bangladeshi woman in an ivory linen kurta and wide trousers, three-quarter length, looking away from the camera, seamless warm-grey studio backdrop, soft light, minimal and luxurious, photorealistic.",
-    "men": "Fashion editorial portrait. A Bangladeshi man in a charcoal wool blazer over a black panjabi, three-quarter length, looking away from the camera, seamless dark charcoal studio backdrop, soft directional light, minimal and luxurious, photorealistic.",
+    "women": "Fashion editorial photograph for a minimalist Bangladeshi clothing label. A Bangladeshi woman in her late twenties with dark hair wears an ivory linen kurta with matching wide trousers and walks slowly through a sunlit colonnade of pale lime-plastered arches, with soft palm-leaf shadows on the wall. Three-quarter length, looking away from the camera, centred, with a little space above her head. Warm late-morning light, muted ivory and sand palette, 35mm film look, photorealistic.",
+    "men": "Fashion editorial photograph for a minimalist Bangladeshi clothing label. A Bangladeshi man in his early thirties with short dark hair wears a charcoal wool blazer over a black panjabi and stands against an old dark red-brick wall in deep evening shade. Three-quarter length, looking away from the camera, centred, with a little space above his head. Low, soft directional light, deep muted tones; the panjabi reads as true black, not grey. 35mm film look, photorealistic.",
     "collection-01": "Fashion editorial photograph. A Bangladeshi woman in a black linen kurta and a Bangladeshi man in an ivory panjabi stand apart in an empty pale concrete gallery, soft daylight, minimal monochrome palette, photorealistic.",
     "collection-01-wide": "Wide fashion editorial photograph. Two Bangladeshi models, one in black and one in ivory minimal clothing, stand apart in an empty pale concrete gallery with tall windows, soft daylight, minimal monochrome palette, generous negative space, photorealistic.",
     "the-winter-edit": "Fashion photograph. A Bangladeshi man in a charcoal wool blazer with an oatmeal cashmere shawl over his shoulders on a quiet Dhaka rooftop on a misty winter morning, soft fog, muted tones, photorealistic.",
@@ -167,8 +167,12 @@ BANNER_PROMPTS = {
     "essentials-wide": "Wide still-life photograph of folded white, grey and black cotton t-shirts and shirts in neat stacks along a long light oak table, soft window light, minimal, premium clothing brand, no text or labels, photorealistic.",
     "the-festive-edit": "Fashion photograph. A Bangladeshi man in an ivory linen panjabi in a courtyard at dusk with warm string lights softly out of focus behind him, warm glow, elegant festive evening, photorealistic.",
     "the-festive-edit-wide": "Wide fashion photograph. A Bangladeshi woman in a black silk kurta and a Bangladeshi man in an ivory panjabi in a lantern-lit courtyard at dusk, warm glow, soft bokeh, elegant and minimal festive evening, photorealistic.",
+    # Hero slider: model in the right third, and the left half quiet, because the text panel sits
+    # bottom-left. No reference image: with the current hero attached, Codex copied its wall and pose.
+    "hero-winter": "Luxury fashion campaign photograph. A Bangladeshi man in his early thirties wears a charcoal wool blazer over a black panjabi, with an oatmeal cashmere shawl over one shoulder, on a quiet old Dhaka rooftop on a misty winter morning. He stands in the right third of the frame; the left half is soft fog, pale sky and a low plastered parapet, calm and empty for headline text. Soft diffused winter light, muted grey and oat palette, 35mm film look, photorealistic.",
+    "hero-festive": "Luxury fashion campaign photograph. A Bangladeshi woman in her late twenties wears a long black silk-blend kurta with wide black trousers and walks slowly through an old courtyard at dusk, past a carved wooden doorway, with a few warm brass lanterns glowing softly out of focus. She is seen full length in the right third of the frame; the left half is deep, softly lit shadow and plain old wall, calm and empty for headline text. Warm low lantern light; the black reads as true black, not grey. Elegant festive evening, 35mm film look, photorealistic.",
+    "hero-essentials": "Luxury fashion campaign photograph. A Bangladeshi man in his late twenties wears a crisp white cotton shirt with rolled sleeves and relaxed black trousers and sits on the steps of a pale grey concrete staircase in a modern Dhaka building, in clean, cool morning light. He is in the right third of the frame; the left half is plain grey concrete wall and steps, calm and empty for headline text. Cool, bright, minimal palette, 35mm film look, photorealistic.",
 }
-
 
 def banner_jobs() -> list[dict]:
     jobs = []
@@ -246,9 +250,12 @@ def run_chain(chain: list[dict], todo: set[str], binary: str) -> list[str]:
         if stop.is_set():
             failed.append(job["id"])
             continue
-        ref = ROOT / next(j["out"] for j in chain if j["id"] == job["ref"]) if job.get("ref") else None
+        if job.get("ref_path"):
+            ref = ROOT / job["ref_path"]
+        else:
+            ref = ROOT / next(j["out"] for j in chain if j["id"] == job["ref"]) if job.get("ref") else None
         if ref is not None and not ref.exists():
-            log(f"! {job['id']}: skipped, its reference {job['ref']} is missing")
+            log(f"! {job['id']}: skipped, its reference {job.get('ref') or job['ref_path']} is missing")
             failed.append(job["id"])
             continue
         for attempt in (1, 2):

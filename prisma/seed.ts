@@ -2,7 +2,8 @@
 // country, ~6 months of orders (cash on delivery, bKash, Nagad, cards), a stock ledger with
 // suppliers and purchase orders, CRM notes and tasks, reviews and daily traffic analytics.
 // Deterministic: every run produces the same store.
-// Safe to re-run: if the catalogue already exists it only makes sure the admin account is there.
+// Safe to re-run: if the catalogue already exists it only makes sure the admin account, the hero
+// slides and the home page images are there.
 // To start over: npm run db:reset
 //
 // Demo phone numbers are fictional. Don't call or message them.
@@ -545,6 +546,39 @@ const COLLECTIONS = [
 const PUBLIC = path.join(process.cwd(), 'public');
 const img = (url: string) => (existsSync(path.join(PUBLIC, url)) ? url : '');
 
+// Home page slideshow, one slide per collection. Images from tools/imagegen (Codex).
+const HERO_SLIDES = [
+  { eyebrow: 'Winter 2026', title: 'Collection 01', body: 'The first collection of the season, now online.', ctaLabel: 'Discover the collection', ctaHref: '/collections/collection-01', image: '/images/banners/hero.jpg', dark: false },
+  { eyebrow: 'Wool and cashmere', title: 'The Winter Edit', body: 'Blazers, overshirts and shawls for Bangladesh’s short, cool winter.', ctaLabel: 'Shop the Winter Edit', ctaHref: '/collections/the-winter-edit', image: '/images/banners/hero-winter.jpg', dark: false },
+  { eyebrow: 'Eid, Puja and weddings', title: 'The Festive Edit', body: 'Panjabi, kurta and silk-blend pieces for the evenings that matter.', ctaLabel: 'Shop the Festive Edit', ctaHref: '/collections/the-festive-edit', image: '/images/banners/hero-festive.jpg', dark: true },
+  { eyebrow: 'Every day', title: 'Essentials', body: 'Shirts, T-shirts and trousers, made to be worn often and replaced rarely.', ctaLabel: 'Shop Essentials', ctaHref: '/collections/essentials', image: '/images/banners/hero-essentials.jpg', dark: false },
+];
+
+/**
+ * The hero slides and the home page images. Fills only what is missing (no slides yet, or an empty
+ * image), so it is safe to run on a live store and never overwrites what the admin has chosen.
+ */
+async function ensureHomepage() {
+  if ((await db.heroSlide.count()) === 0) {
+    await db.heroSlide.createMany({ data: HERO_SLIDES.map((h, position) => ({ ...h, image: img(h.image), position })) });
+    console.log(`✓ ${HERO_SLIDES.length} hero slides`);
+  }
+  const s = await db.storeSettings.findUniqueOrThrow({ where: { id: 1 } });
+  const fill: Record<string, string> = {};
+  for (const [key, file] of [
+    ['heroImage', 'hero'],
+    ['lookbookImage', 'lookbook'],
+    ['womenImage', 'women'],
+    ['menImage', 'men'],
+  ] as const) {
+    if (!s[key]) fill[key] = img(`/images/banners/${file}.jpg`);
+  }
+  if (Object.keys(fill).length) {
+    await db.storeSettings.update({ where: { id: 1 }, data: fill });
+    console.log(`✓ home page images: ${Object.keys(fill).join(', ')}`);
+  }
+}
+
 // ---------------------------------------------------------------- people and places
 
 const FEMALE = ['Nusrat', 'Ayesha', 'Sadia', 'Tasnim', 'Mehjabin', 'Raisa', 'Fariha', 'Nabila', 'Sumaiya', 'Anika', 'Lamia', 'Ishrat', 'Jannat', 'Sharmin', 'Maliha', 'Tania', 'Proma', 'Nadia', 'Rumana', 'Tisha', 'Farzana', 'Samira', 'Afsana', 'Puja', 'Shreya'];
@@ -674,6 +708,7 @@ async function main() {
     update: { role: 'admin' },
   });
   console.log(`✓ Admin account ready: ${adminEmail}`);
+  await ensureHomepage();
 
   if ((await db.product.count()) > 0) {
     console.log('Catalogue already exists, so nothing else was changed. Run `npm run db:reset` to rebuild the demo store.');
