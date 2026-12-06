@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { after } from 'next/server';
+import { CourierPanel, type ShipmentView } from '@/components/admin/CourierPanel';
+import { DeliveryHistory } from '@/components/admin/DeliveryHistory';
 import { NoteForm, OrderStatusActions, RefundForm, ReturnActions, TrackingForm } from '@/components/admin/OrderActions';
 import { Card } from '@/components/admin/ui';
 import { ChevronLeft, PhoneIcon, PrinterIcon, WhatsAppIcon } from '@/components/icons';
@@ -12,7 +15,12 @@ import { ORDER_STATUS, PAYMENT_STATUS, RETURN_STATUS } from '@/lib/order-status'
 import { ZONE_LABELS, formatBdMobile, whatsappLink, type DeliveryZone } from '@/lib/bd';
 import { deliveryNote, type ShippingMethod } from '@/lib/pricing';
 import { DEVICE_LABELS, SOURCE_LABELS, type Device, type TrafficSource } from '@/lib/track';
-import { cn, formatDate, plural } from '@/lib/utils';
+import { cn, formatDate, formatWhen, plural } from '@/lib/utils';
+import { CAN_CANCEL, COURIER_LABELS, isCourier, trackingUrl } from '@/lib/courier-meta';
+import { enabledCouriers, routeOrder } from '@/lib/couriers';
+import { fraudReport } from '@/lib/couriers/fraud';
+import { prettyStatus } from '@/lib/couriers/status';
+import { syncIfDue } from '@/lib/couriers/shipments';
 import { PAYMENT_LABELS } from '@/lib/validation';
 
 type Props = { params: Promise<{ number: string }> };
@@ -33,6 +41,7 @@ export default async function AdminOrder({ params }: Props) {
       items: true,
       events: { orderBy: { createdAt: 'desc' } },
       returns: { orderBy: { createdAt: 'desc' } },
+      shipments: { orderBy: { createdAt: 'desc' } },
       contact: { select: { id: true, name: true, createdAt: true, tags: true, _count: { select: { orders: true } } } },
     },
   });
@@ -44,6 +53,27 @@ export default async function AdminOrder({ params }: Props) {
   const refundable = order.total - order.refundedTotal;
   const status = ORDER_STATUS[order.status];
   const pay = PAYMENT_STATUS[order.paymentStatus];
+
+  // Courier: the live booking, earlier ones, and where the rules would send it if it isn't booked yet.
+  after(syncIfDue);
+  const enabled = [...(await enabledCouriers())];
+  const live = order.shipments.find((x) => x.active && isCourier(x.courier));
+  const active: ShipmentView | null = live
+    ? {
+        courier: live.courier as ShipmentView['courier'],
+        status: live.status,
+        said: prettyStatus(live.courierStatus),
+        consignment: live.trackingCode || live.consignmentId,
+        trackingUrl: trackingUrl(live.courier, live.courier === 'pathao' ? live.consignmentId : live.trackingCode, order.shipPhone),
+        reason: live.reason,
+        cod: live.codAmount,
+        fee: live.deliveryFee,
+        synced: live.syncedAt ? formatWhen(live.syncedAt) : '',
+        canCancel: CAN_CANCEL[live.courier as ShipmentView['courier']],
+      }
+    : null;
+  const route = order.status === 'unfulfilled' && !live && enabled.length ? await routeOrder(order) : null;
+  const history = order.shipPhone ? await fraudReport(order.shipPhone, 'cached', order.id) : null;
 
   return (
     <>
@@ -71,7 +101,7 @@ export default async function AdminOrder({ params }: Props) {
             <a href={`/admin/orders/print?doc=invoice&n=${order.number}`} target="_blank" rel="noopener" className="btn btn-inverse h-10 text-[12px]">
               Invoice
             </a>
-            <OrderStatusActions orderId={order.id} status={order.status} />
+            <OrderStatusActions orderId={order.id} status={order.status} bookLabel={route?.courier ? COURIER_LABELS[route.courier] : undefined} booked={Boolean(live)} />
           </div>
         </div>
       </div>
@@ -214,6 +244,18 @@ export default async function AdminOrder({ params }: Props) {
         </div>
 
         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
+          <Card title="Courier">
+            <CourierPanel
+              orderId={order.id}
+              orderStatus={order.status}
+              active={active}
+              route={route}
+              enabled={enabled}
+              past={order.shipments
+                .filter((x) => x !== live)
+                .map((x) => ({ id: x.id, courier: x.courier, status: x.status, consignment: x.trackingCode || x.consignmentId, when: formatDate(x.createdAt) }))}
+            />
+          </Card>
           <Card title="Customer">
             <div className="flex flex-col gap-1.5 text-[13px]">
               {order.contact ? (
@@ -251,6 +293,11 @@ export default async function AdminOrder({ params }: Props) {
               </div>
             ) : null}
           </Card>
+          {order.shipPhone ? (
+            <Card title="Delivery history" note={`Every parcel to ${formatBdMobile(order.shipPhone)}`}>
+              <DeliveryHistory phone={order.shipPhone} orderId={order.id} initial={history} auto={order.status === 'unfulfilled'} compact />
+            </Card>
+          ) : null}
           <Card title="Shipping">
             <div className="flex flex-col gap-5">
               <address className="text-[13px] leading-[1.6] not-italic">
@@ -277,7 +324,7 @@ export default async function AdminOrder({ params }: Props) {
                   {order.shippingMethod === 'express' ? 'Express' : 'Standard'} · {deliveryNote(order.deliveryZone as DeliveryZone, order.shippingMethod as ShippingMethod)}
                 </span>
               </p>
-              {order.status !== 'cancelled' ? <TrackingForm orderId={order.id} current={order.trackingNumber} /> : null}
+              {order.status !== 'cancelled' && !live ? <TrackingForm orderId={order.id} current={order.trackingNumber} /> : null}
               {order.giftMessage ? (
                 <div className="flex flex-col gap-1.5 rounded-control bg-bone p-4">
                   <span className="text-[12px] text-graphite">Gift note</span>

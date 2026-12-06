@@ -4,15 +4,25 @@ import { useActionState, useEffect, useRef, useState, useTransition } from 'reac
 import { addOrderNote, cancelOrder, fulfilOrders, markDelivered, refundOrder, setTrackingNumber, updateReturn } from '@/actions/admin-orders';
 import { FieldError, FormMessage } from '@/components/ui';
 import { centsToInput, formatMoney } from '@/lib/money';
+import { cn } from '@/lib/utils';
 import type { FormState } from '@/lib/validation';
 
-/** Fulfil / deliver / cancel buttons for one order. Cancelling asks first. */
-export function OrderStatusActions({ orderId, status }: { orderId: string; status: string }) {
+/**
+ * Fulfil / deliver / cancel buttons for one order. Cancelling asks first. With a courier picked by the
+ * routing rules, fulfilling books the parcel with it (bookLabel names the courier).
+ */
+export function OrderStatusActions({ orderId, status, bookLabel, booked }: { orderId: string; status: string; bookLabel?: string; booked?: boolean }) {
   const [pending, start] = useTransition();
   const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState('');
   if (status === 'cancelled' || status === 'delivered') return null;
   return (
-    <div className="flex flex-wrap items-center gap-2" aria-busy={pending}>
+    <div className="flex flex-wrap items-center justify-end gap-2" aria-busy={pending}>
+      {error ? (
+        <p role="alert" className="w-full text-right text-[12px] text-critical">
+          {error}
+        </p>
+      ) : null}
       {status === 'unfulfilled' ? (
         <>
           {confirming ? (
@@ -30,12 +40,23 @@ export function OrderStatusActions({ orderId, status }: { orderId: string; statu
               Cancel order
             </button>
           )}
-          <button type="button" disabled={pending} onClick={() => start(async () => void (await fulfilOrders([orderId])))} className="btn btn-primary h-10 text-[12px]">
-            {pending && !confirming ? 'Fulfilling…' : 'Mark as fulfilled'}
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() =>
+              start(async () => {
+                setError('');
+                const r = await fulfilOrders([orderId]);
+                if (!r.count) setError(r.failed[0] ?? 'This order couldn’t be fulfilled.');
+              })
+            }
+            className="btn btn-primary h-10 text-[12px]"
+          >
+            {pending && !confirming ? (bookLabel ? 'Booking…' : 'Fulfilling…') : bookLabel ? `Book ${bookLabel}` : 'Mark as fulfilled'}
           </button>
         </>
       ) : (
-        <button type="button" disabled={pending} onClick={() => start(() => markDelivered(orderId))} className="btn btn-primary h-10 text-[12px]">
+        <button type="button" disabled={pending} onClick={() => start(() => markDelivered(orderId))} className={cn('btn h-10 text-[12px]', booked ? 'btn-secondary' : 'btn-primary')}>
           {pending ? 'Saving…' : 'Mark as delivered'}
         </button>
       )}

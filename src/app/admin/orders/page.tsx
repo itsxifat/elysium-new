@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import Link from 'next/link';
+import { after } from 'next/server';
 import { OrdersTable } from '@/components/admin/OrdersTable';
 import { Empty, PageHeader, Pager, Tabs } from '@/components/admin/ui';
 import { DownloadIcon, SearchIcon } from '@/components/icons';
@@ -7,6 +8,9 @@ import { requireAdmin } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { formatMoney } from '@/lib/money';
 import { formatWhen } from '@/lib/utils';
+import { COURIER_LABELS, SHIPMENT_STATUS, isCourier } from '@/lib/courier-meta';
+import { enabledCouriers } from '@/lib/couriers';
+import { syncIfDue } from '@/lib/couriers/shipments';
 
 export const metadata = { title: 'Orders' };
 
@@ -29,6 +33,7 @@ const COD_DUE: Prisma.OrderWhereInput = { paymentType: 'cod', paymentStatus: 'pe
 
 export default async function OrdersPage({ searchParams }: Props) {
   await requireAdmin();
+  after(syncIfDue);
   const sp = await searchParams;
   const tab = TABS.find((t) => t.id === sp.status)?.id ?? 'all';
   const q = (sp.q ?? '').trim().slice(0, 80);
@@ -50,18 +55,23 @@ export default async function OrdersPage({ searchParams }: Props) {
   const scope: Prisma.OrderWhereInput = tab === 'all' ? {} : tab === 'returns' ? OPEN_RETURN : tab === 'cod' ? COD_DUE : { status: tab };
   const where: Prisma.OrderWhereInput = { AND: [search, scope] };
 
-  const [orders, total, byStatus, returns, cod] = await Promise.all([
+  const [orders, total, byStatus, returns, cod, couriers] = await Promise.all([
     db.order.findMany({
       where,
       orderBy: { createdAt: 'desc' },
       skip: (page - 1) * PER_PAGE,
       take: PER_PAGE,
-      include: { items: { select: { quantity: true } }, returns: { where: { status: { in: ['requested', 'received'] } }, select: { id: true } } },
+      include: {
+        items: { select: { quantity: true } },
+        returns: { where: { status: { in: ['requested', 'received'] } }, select: { id: true } },
+        shipments: { where: { active: true }, select: { courier: true, status: true }, take: 1 },
+      },
     }),
     db.order.count({ where }),
     db.order.groupBy({ by: ['status'], where: search, _count: { _all: true } }),
     db.order.count({ where: { AND: [search, OPEN_RETURN] } }),
     db.order.aggregate({ where: { AND: [search, COD_DUE] }, _count: { _all: true }, _sum: { total: true } }),
+    enabledCouriers(),
   ]);
 
   const counts: Record<string, number> = { returns, cod: cod._count._all };
@@ -110,6 +120,7 @@ export default async function OrdersPage({ searchParams }: Props) {
         </form>
         {orders.length ? (
           <OrdersTable
+            couriersOn={couriers.size > 0}
             rows={orders.map((o) => ({
               id: o.id,
               number: o.number,
@@ -124,6 +135,7 @@ export default async function OrdersPage({ searchParams }: Props) {
               shippingMethod: o.shippingMethod,
               paymentType: o.paymentType,
               district: o.shipRegion,
+              courier: o.shipments[0] && isCourier(o.shipments[0].courier) ? `${COURIER_LABELS[o.shipments[0].courier]} · ${(SHIPMENT_STATUS[o.shipments[0].status]?.label ?? o.shipments[0].status).toLowerCase()}` : '',
             }))}
           />
         ) : (

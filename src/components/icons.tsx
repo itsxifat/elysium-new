@@ -241,6 +241,29 @@ export const SettingsIcon = (p: P) => (
     <path d="M9 2.5v3M4 6.5v3M11 10.5v3" />
   </Svg>
 );
+export const CourierIcon = (p: P) => (
+  <Svg viewBox="0 0 16 16" {...p}>
+    <path d="M1.5 4h8.5v7.5H1.5zM10 6.5h2.8L14.5 9v2.5H10" />
+    <circle cx="4.5" cy="12.25" r="1.25" />
+    <circle cx="12" cy="12.25" r="1.25" />
+  </Svg>
+);
+export const ShieldIcon = (p: P) => (
+  <Svg viewBox="0 0 16 16" {...p}>
+    <path d="M8 1.75l5.25 2v4c0 3.2-2.2 5.4-5.25 6.5C4.95 13.15 2.75 10.95 2.75 7.75v-4z" />
+    <path d="M5.75 8l1.6 1.6L10.5 6.4" />
+  </Svg>
+);
+export const RefreshIcon = (p: P) => (
+  <Svg viewBox="0 0 16 16" {...p}>
+    <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2v3.5H10" />
+  </Svg>
+);
+export const CopyIcon = (p: P) => (
+  <Svg viewBox="0 0 16 16" {...p}>
+    <path d="M5.5 5.5h8v8h-8zM10.5 5.5v-3h-8v8h3" />
+  </Svg>
+);
 export const StorefrontIcon = (p: P) => (
   <Svg viewBox="0 0 16 16" {...p}>
     <path d="M2 6.5V14h12V6.5M1.5 2h13l.5 3a2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0z" />

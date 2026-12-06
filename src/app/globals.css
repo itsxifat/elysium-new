@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Desk screens shorter than a full laptop (1280×650, 1366×657): the admin sidebar tightens up. */
+@custom-variant short (@media (min-width: 768px) and (max-height: 760px));
+
 /* ------------------------------------------------------------------ Elysium tokens
    Quiet premium monochrome with soft corners: pill actions, rounded fields and media, and
    borderless cards that sit on the page with light and shadow instead of rules. Selection is ink. */
