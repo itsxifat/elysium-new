@@ -77,7 +77,7 @@ export function AddressForm({ address }: { address?: Address }) {
         <span>Use as my default address</span>
       </label>
       <div className="flex gap-2 pt-2">
-        <button type="submit" disabled={pending} className="btn btn-primary">
+        <button type="submit" disabled={pending} className="btn btn-primary max-md:h-[52px] max-md:w-full">
           {pending ? 'Saving…' : 'Save address'}
         </button>
       </div>
@@ -133,7 +133,7 @@ export function DetailsForm({ name, email, newsletter }: { name: string; email: 
         <input type="checkbox" name="newsletter" defaultChecked={newsletter} />
         <span>Email me about new collections, restocks and private sales</span>
       </label>
-      <button type="submit" disabled={pending} className="btn btn-primary self-start">
+      <button type="submit" disabled={pending} className="btn btn-primary self-start max-md:h-[52px] max-md:self-stretch">
         {pending ? 'Saving…' : 'Save details'}
       </button>
     </form>
@@ -165,7 +165,7 @@ export function PasswordForm() {
           </p>
         )}
       </div>
-      <button type="submit" disabled={pending} className="btn btn-secondary self-start">
+      <button type="submit" disabled={pending} className="btn btn-secondary self-start max-md:h-[52px] max-md:self-stretch">
         {pending ? 'Updating…' : 'Change password'}
       </button>
     </form>

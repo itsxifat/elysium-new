@@ -19,11 +19,12 @@ export function MobileMenu({ open, onClose, signedIn, saved }: { open: boolean; 
   return (
     <dialog ref={ref} className="drawer drawer-left" aria-label="Menu" onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
       <div className="flex h-full flex-col">
-        <div className="flex h-16 items-center justify-between border-b border-hairline px-5">
-          <Logo />
-          <button type="button" className="icon-btn -mr-3" onClick={onClose} aria-label="Close menu">
+        {/* Same row as the site header, so the close button lands where the menu button was. */}
+        <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center border-b border-hairline px-2 md:h-16 md:px-3">
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close menu">
             <CloseIcon />
           </button>
+          <Logo className="max-md:h-[19px]" />
         </div>
         <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-5 py-6">
           <ul className="flex flex-col">
@@ -52,7 +53,7 @@ export function MobileMenu({ open, onClose, signedIn, saved }: { open: boolean; 
             ))}
           </ul>
         </nav>
-        <div className="grid grid-cols-2 gap-2 border-t border-hairline p-5 text-[13px] font-medium">
+        <div className="grid grid-cols-2 gap-2 border-t border-hairline p-5 pb-[max(20px,env(safe-area-inset-bottom))] text-[13px] font-medium">
           <Link href="/account" onClick={onClose} className="btn btn-quiet">
             {signedIn ? 'Your account' : 'Sign in'}
           </Link>

@@ -22,8 +22,11 @@ RestartSec=3
 TimeoutStopSec=20
 
 # The server is shared and short on memory: cap this app so it can never starve the others.
-MemoryHigh=700M
+# No MemoryHigh: above it the kernel throttles the app instead of stopping it, which on 2026-12-06
+# froze the store for hours while systemd still saw it as running. With swap also off, going past
+# MemoryMax kills the app and Restart= brings it straight back, in seconds instead of never.
 MemoryMax=900M
+MemorySwapMax=0
 TasksMax=256
 LimitNOFILE=65536
 

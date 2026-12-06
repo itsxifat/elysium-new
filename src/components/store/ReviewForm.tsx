@@ -288,7 +288,7 @@ export function ReviewForm({ productId, productName, slug, sizes }: { productId:
       {e.agree ? <FieldError id="rv-agree-error" message={e.agree} /> : null}
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-hairline pt-6">
-        <button type="submit" disabled={pending || uploading} className="btn btn-primary btn-lg px-10">
+        <button type="submit" disabled={pending || uploading} className="btn btn-primary btn-lg px-10 max-md:w-full">
           {pending ? 'Submitting…' : 'Submit review'}
         </button>
         <span className="text-[12px] text-graphite">Verified buyers’ reviews usually appear straight away; others after a quick check.</span>

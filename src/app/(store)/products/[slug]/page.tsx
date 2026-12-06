@@ -141,7 +141,8 @@ export default async function ProductPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structured) }} />
-      <div className="px-gutter py-5">
+      {/* Phones skip the trail: the photos start right under the header. */}
+      <div className="px-gutter py-5 max-md:hidden">
         <Breadcrumbs items={crumbs} />
       </div>
       <ProductView
@@ -153,15 +154,15 @@ export default async function ProductPage({ params }: Props) {
       />
       <ReviewsSection slug={product.slug} summary={reviews} />
       {related.length ? (
-        <section aria-labelledby="complete-look" className="px-gutter pb-[clamp(80px,8.9vw,128px)]">
-          <div className="mb-10 border-t border-hairline pt-[clamp(64px,6.7vw,96px)]">
-            <h2 id="complete-look" className="text-[28px] leading-[1.1] tracking-[-0.02em]">
+        <section aria-labelledby="complete-look" className="px-gutter pb-16 md:pb-[clamp(80px,8.9vw,128px)]">
+          <div className="mb-5 border-t border-hairline pt-12 md:mb-10 md:pt-[clamp(64px,6.7vw,96px)]">
+            <h2 id="complete-look" className="text-[22px] leading-[1.1] tracking-[-0.02em] md:text-[28px]">
               Complete the look
             </h2>
           </div>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-12 lg:grid-cols-4">
+          <ul className="rail md:grid md:grid-cols-2 md:gap-x-4 md:gap-y-12 lg:grid-cols-4">
             {related.map((p) => (
-              <li key={p.id}>
+              <li key={p.id} className="w-[42vw] md:w-auto">
                 <ProductCard product={p} sizes="(max-width: 1024px) 50vw, 25vw" />
               </li>
             ))}

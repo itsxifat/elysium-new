@@ -26,11 +26,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <a href="#admin-main" className="skip-link">
         Skip to content
       </a>
-      <aside className="dark flex-[1_1_232px] bg-ink md:sticky md:top-0 md:h-dvh md:max-w-[232px] md:overflow-y-auto">
+      <aside className="dark flex-[1_1_232px] bg-ink max-md:sticky max-md:top-0 max-md:z-30 md:sticky md:top-0 md:h-dvh md:max-w-[232px] md:overflow-y-auto">
         <AdminNav badges={{ orders, reviews, lowStock, tasks }} user={{ name: user.name, email: user.email }} />
       </aside>
       <div className="flex min-w-0 flex-[999_1_560px] flex-col">
-        <header className="flex min-h-16 items-center justify-between gap-4 bg-paper px-8 py-2.5">
+        <header className="flex min-h-16 items-center justify-between gap-4 bg-paper px-8 py-2.5 max-md:min-h-14 max-md:gap-2 max-md:px-4">
           <form action="/admin/search" role="search" className="relative max-w-[440px] flex-[0_1_440px]">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-graphite" size={14} />
             <label htmlFor="admin-search" className="sr-only">
@@ -39,9 +39,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <input id="admin-search" name="q" type="search" placeholder="Search orders, products, contacts" className="field h-10 pl-9 text-[13px]" />
           </form>
           <form action={logout}>
-            <button type="submit" className="btn btn-quiet btn-sm">
+            <button type="submit" className="btn btn-quiet btn-sm max-md:h-10 max-md:w-10 max-md:px-0" aria-label="Sign out">
               <LogoutIcon />
-              Sign out
+              <span className="max-md:hidden">Sign out</span>
             </button>
           </form>
         </header>

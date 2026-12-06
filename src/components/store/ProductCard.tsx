@@ -21,7 +21,7 @@ export function ProductCard({ product, priority = false, sizes }: { product: Car
 
   return (
     <article className="relative flex flex-col">
-      <Link href={`/products/${product.slug}`} className="group flex flex-col gap-3.5">
+      <Link href={`/products/${product.slug}`} className="group flex flex-col gap-2.5 md:gap-3.5">
         <div className="relative">
           <ProductImage
             src={product.image}
@@ -46,10 +46,12 @@ export function ProductCard({ product, priority = false, sizes }: { product: Car
             </span>
           ) : null}
         </div>
+        {/* Phones stack name, price and swatches in a narrow column; wider cards set price beside
+            the name and add the colour names and rating. */}
         <div className="flex flex-col gap-1.5 text-[13px]">
-          <div className="flex items-baseline justify-between gap-4">
-            <h3 className="text-[13px] font-medium tracking-normal">{product.name}</h3>
-            <span className="tabular shrink-0">
+          <div className="flex flex-col gap-0.5 md:flex-row md:items-baseline md:justify-between md:gap-4">
+            <h3 className="line-clamp-2 text-[13px] font-medium tracking-normal">{product.name}</h3>
+            <span className="tabular shrink-0 max-md:text-body">
               {product.compareAt && product.compareAt > product.price ? (
                 <>
                   <span className="sr-only">Sale price </span>
@@ -68,9 +70,9 @@ export function ProductCard({ product, priority = false, sizes }: { product: Car
             {product.colours.slice(0, 4).map((c) => (
               <Swatch key={c.name} hex={c.hex} />
             ))}
-            <span className="ml-[5px]">{colourLabel}</span>
+            <span className="ml-[5px] max-md:sr-only">{colourLabel}</span>
             {product.rating && product.reviewCount >= 3 ? (
-              <span className="ml-auto flex items-center gap-1.5">
+              <span className="ml-auto flex items-center gap-1.5 max-md:hidden">
                 <RatingSquares value={product.rating} size={7} label={false} />
                 <span className="sr-only">Rated {product.rating} out of 5 from</span>
                 <span className="tabular">({product.reviewCount})</span>
@@ -86,7 +88,7 @@ export function ProductCard({ product, priority = false, sizes }: { product: Car
 
 export function ProductGrid({ products, priorityCount = 0 }: { products: CardProduct[]; priorityCount?: number }) {
   return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 xl:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-9 md:grid-cols-3 md:gap-x-4 md:gap-y-12 xl:grid-cols-4">
       {products.map((p, i) => (
         <li key={p.id}>
           <ProductCard product={p} priority={i < priorityCount} />

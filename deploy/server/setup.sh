@@ -6,7 +6,8 @@
 # Creates: system user elysium-store; /opt/elysium-store (private Node, releases, bin);
 # /var/lib/elysium-store/storage/uploads; /etc/elysium-store/elysium-store.env (root:elysium-store
 # 640, database URL); PostgreSQL role + database elysium_store in the host cluster;
-# elysium-store.service (enabled, started by the first release). nginx: see site.sh.
+# elysium-store.service (enabled, started by the first release); elysium-store-health.timer, which
+# restarts the store if it stops answering (bin/health.sh). nginx: see site.sh.
 set -euo pipefail
 
 NODE_VERSION=${1:?usage: setup.sh <node version, e.g. v24.21.0>}
@@ -57,10 +58,15 @@ fi
 chown root:"$APP" "$ETC/$APP.env"
 chmod 640 "$ETC/$APP.env"
 
-sed 's/\r$//' "$HERE/release.sh" >"$BASE/bin/release.sh"
-chmod 755 "$BASE/bin/release.sh"
-sed 's/\r$//' "$HERE/$APP.service" >"/etc/systemd/system/$APP.service"
-chmod 644 "/etc/systemd/system/$APP.service"
+for f in release.sh health.sh; do
+  sed 's/\r$//' "$HERE/$f" >"$BASE/bin/$f"
+  chmod 755 "$BASE/bin/$f"
+done
+for u in "$APP.service" "$APP-health.service" "$APP-health.timer"; do
+  sed 's/\r$//' "$HERE/$u" >"/etc/systemd/system/$u"
+  chmod 644 "/etc/systemd/system/$u"
+done
 systemctl daemon-reload
 systemctl enable "$APP" >/dev/null
+systemctl enable --now "$APP-health.timer" >/dev/null
 echo "setup done; the first release starts the service"

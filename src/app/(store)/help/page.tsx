@@ -77,26 +77,27 @@ export default async function HelpPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqLd) }} />
-      <div className="px-gutter pt-14 pb-[clamp(80px,8.9vw,128px)]">
-        <div className="mb-14 flex flex-col gap-4">
+      <div className="px-gutter pt-6 pb-16 md:pt-14 md:pb-[clamp(80px,8.9vw,128px)]">
+        <div className="mb-8 flex flex-col gap-3 md:mb-14 md:gap-4">
           <span className="text-[12px] text-graphite">Client care</span>
-          <h1 className="text-[clamp(40px,3.9vw,56px)] leading-none tracking-[-0.035em]">How can we help?</h1>
-          <nav aria-label="Help topics" className="mt-4 flex flex-wrap gap-2">
+          <h1 className="text-[clamp(34px,3.9vw,56px)] leading-none tracking-[-0.035em]">How can we help?</h1>
+          {/* Phones: the topics are one row that swipes. */}
+          <nav aria-label="Help topics" className="rail mt-4 flex flex-wrap gap-2 max-md:mt-2 max-md:flex-nowrap max-md:gap-1.5">
             {[...sections.map((x) => ({ id: x.id, title: x.title })), { id: 'contact', title: 'Contact us' }].map((x) => (
-              <a key={x.id} href={`#${x.id}`} className="opt rounded-full px-4">
+              <a key={x.id} href={`#${x.id}`} className="opt rounded-full px-4 whitespace-nowrap">
                 {x.title}
               </a>
             ))}
           </nav>
         </div>
 
-        <div className="flex flex-wrap items-start gap-x-20 gap-y-14">
-          <div className="flex min-w-0 flex-[2_1_560px] flex-col gap-14">
+        <div className="flex flex-wrap items-start gap-x-20 gap-y-10 md:gap-y-14">
+          <div className="flex min-w-0 flex-[2_1_560px] flex-col gap-10 md:gap-14">
             {sections.map((sec) => (
               <section key={sec.id} id={sec.id} aria-labelledby={`${sec.id}-title`} className="scroll-mt-28">
                 <div className="mb-4 flex items-center gap-3">
                   {sec.icon}
-                  <h2 id={`${sec.id}-title`} className="text-[22px] tracking-[-0.02em]">
+                  <h2 id={`${sec.id}-title`} className="text-[20px] tracking-[-0.02em] md:text-[22px]">
                     {sec.title}
                   </h2>
                 </div>
@@ -140,7 +141,7 @@ export default async function HelpPage() {
             </section>
           </div>
 
-          <aside id="contact" aria-labelledby="contact-title" className="flex max-w-[420px] flex-[1_1_320px] scroll-mt-28 flex-col gap-6 rounded-card bg-bone p-8 md:sticky md:top-[calc(var(--header-h,64px)+24px)]">
+          <aside id="contact" aria-labelledby="contact-title" className="flex max-w-[420px] flex-[1_1_320px] scroll-mt-28 flex-col gap-6 rounded-card bg-bone p-6 md:sticky md:p-8 md:top-[calc(var(--header-h,64px)+24px)]">
             <h2 id="contact-title" className="text-[22px] tracking-[-0.02em]">
               Contact client care
             </h2>
