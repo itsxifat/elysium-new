@@ -26,9 +26,11 @@ const INTERVAL = 7000; // ms each slide stays up
  * Phones get their own design: when every slide has a tall phone image, the hero fills the screen
  * and the words sit in ink over the calm lower third of the photo. Otherwise the wide photo comes
  * first and the words sit below it on the page.
- * No buttons, counter or progress bar: it moves on its own, holds while the pointer or keyboard
- * focus is on it or the tab is hidden, stays on the first slide for people who ask for reduced
- * motion, and follows a swipe on touch screens.
+ * No buttons, counter or progress bar: it moves on its own, and follows a swipe on touch screens.
+ * It holds while a mouse rests on the words or keyboard focus is inside, and while the tab is
+ * hidden. Not on hover over the whole hero: it fills the first screen, so a resting mouse would
+ * stop it for good. People who ask for reduced motion still get every slide, as a plain crossfade
+ * without the slow zoom or the rising text.
  * Every slide image is light at the top, so the black see-through header reads over all of them.
  * Only the current slide's image and the next one load, so the first paint stays light.
  */
@@ -36,8 +38,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   const count = slides.length;
   const multi = count > 1;
   const [index, setIndex] = useState(0);
-  const [still, setStill] = useState(false); // reduced motion
-  const [held, setHeld] = useState(false); // hover or keyboard focus inside
+  const [held, setHeld] = useState(false); // mouse on the words, or keyboard focus inside
   const [hidden, setHidden] = useState(false); // tab in the background
   const [said, setSaid] = useState(''); // read out after a swipe
   const [loaded, setLoaded] = useState<ReadonlySet<number>>(() => new Set([0]));
@@ -47,7 +48,6 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   const next = useCallback(() => setIndex((i) => wrap(i + 1)), [wrap]);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setStill(true);
     const onVis = () => setHidden(document.visibilityState === 'hidden');
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
@@ -62,7 +62,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
     return () => window.clearTimeout(t);
   }, [index, count, multi]);
 
-  const running = multi && !still && !held && !hidden;
+  const running = multi && !held && !hidden;
 
   // Holding keeps the time left, so a slide never jumps the moment the pointer leaves.
   const remaining = useRef(INTERVAL);
@@ -90,8 +90,6 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
         'relative flex touch-pan-y flex-col overflow-hidden md:min-h-[clamp(600px,60vw,880px)] md:flex-row md:items-center md:justify-start',
         phoneArt && 'h-svh min-h-[560px] justify-end md:h-auto',
       )}
-      onMouseEnter={() => setHeld(true)}
-      onMouseLeave={() => setHeld(false)}
       onFocus={(e) => {
         if (e.target instanceof HTMLElement && e.target.matches(':focus-visible')) setHeld(true);
       }}
@@ -124,7 +122,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
           <div
             key={s.id}
             className={cn(
-              'absolute inset-0 transition-opacity duration-[1400ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none',
+              'absolute inset-0 transition-opacity duration-[1400ms] ease-[cubic-bezier(0.4,0,0.2,1)]',
               i === index ? 'opacity-100' : 'opacity-0',
             )}
           >
@@ -137,6 +135,8 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
           longest and the title never jumps between slides. Only the current one is the page's h1;
           the others are hidden from readers and keyboards. The text follows its photo in a beat later. */}
       <div
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && setHeld(false)}
         className={cn(
           'px-gutter relative grid w-full md:w-auto md:max-w-[min(600px,52%)] md:py-0 md:pt-20',
           phoneArt ? 'pb-[max(36px,calc(env(safe-area-inset-bottom)+24px))]' : 'py-10',
@@ -154,7 +154,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
               aria-roledescription={multi ? 'slide' : undefined}
               aria-label={multi ? `${i + 1} of ${count}` : undefined}
               className={cn(
-                'col-start-1 row-start-1 flex flex-col items-start transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none',
+                'col-start-1 row-start-1 flex flex-col items-start transition-[opacity,transform] duration-700 ease-out motion-reduce:translate-y-0 motion-reduce:transition-opacity',
                 on ? 'translate-y-0 opacity-100 delay-300' : 'pointer-events-none translate-y-1.5 opacity-0',
               )}
             >
@@ -177,7 +177,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   );
 }
 
-const ZOOM = 'transition-transform duration-[9000ms] ease-out motion-reduce:transition-none';
+const ZOOM = 'transition-transform duration-[9000ms] ease-out motion-reduce:scale-100 motion-reduce:transition-none';
 
 /**
  * One slide's photo. With phone art it is a <picture>: the tall image below md, the wide one above,
@@ -198,7 +198,7 @@ function SlidePhoto({ slide, first, current, phoneArt }: { slide: HeroSlide; fir
       />
     );
   }
-  const common = { alt: '', sizes: '100vw', quality: 75, ...eager };
+  const common = { alt: '', sizes: '100vw', quality: 90, ...eager };
   const wide = getImageProps({ ...common, src: slide.image, width: 1536, height: 864 }).props;
   const { srcSet: tall, ...img } = getImageProps({ ...common, src: slide.mobileImage, width: 1024, height: 1536 }).props;
   return (
