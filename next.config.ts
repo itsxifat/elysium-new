@@ -37,12 +37,19 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     // Kept small for the shared, memory-short server. Resizing to AVIF, or to the default 2048 and
-    // 3840 widths, takes far more memory than WebP at 1920 or less. On 2026-12-06 a burst of
-    // w=3840 requests froze the store. Uploads are at most 6 MB (src/lib/storage.ts).
+    // 3840 widths, takes far more memory than WebP. On 2026-12-06 a burst of w=3840 requests froze
+    // the store. Uploads are at most 6 MB (src/lib/storage.ts).
+    // 2560 is only for the full-screen hero and collection covers on high-density laptops and
+    // desktops (1440 px at 2x wants 2880). Next never enlarges, and the photos in public/images are
+    // at most 2560 x 1440 (wide banners) or 1536 px wide (products, tall banners), so no resize
+    // decodes more than about 3.7 megapixels.
     formats: ['image/webp'],
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2560],
     maximumResponseBody: 10_000_000,
-    qualities: [75],
+    // 85 for every image (Next uses the allowed value closest to its default of 75), 90 for the
+    // full-screen hero and collection covers: at 75 WebP blurred fabric texture and smeared the
+    // soft walls of the photos into bands. Quality costs bytes, not resizing memory.
+    qualities: [85, 90],
     localPatterns: [
       { pathname: '/media/**', search: '' },
       { pathname: '/brand/**', search: '' },
