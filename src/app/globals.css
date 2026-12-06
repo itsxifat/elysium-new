@@ -583,7 +583,12 @@
   .table tbody tr:hover td {
     background: var(--color-faint);
   }
-  .table tbody tr:last-child td {
+  .table tbody th {
+    height: 56px;
+    border-bottom-color: #f3f1ed;
+  }
+  .table tbody tr:last-child td,
+  .table tbody tr:last-child th {
     border-bottom: 0;
   }
   .table .num {

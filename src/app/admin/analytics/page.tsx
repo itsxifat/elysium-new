@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Heatmap, TrendChart } from '@/components/admin/RevenueChart';
-import { BarList, Card, Kpi, PageHeader, PeriodSwitch } from '@/components/admin/ui';
+import { Bar, BarList, Card, Kpi, PageHeader, PeriodSwitch } from '@/components/admin/ui';
 import { PERIODS, change, getAnalytics, rangeFor } from '@/lib/analytics';
 import { requireAdmin } from '@/lib/auth';
 import { formatTaka } from '@/lib/money';
@@ -50,6 +50,16 @@ export default async function AnalyticsPage({ searchParams }: Props) {
     })
     .sort((x, y) => y.revenue - x.revenue);
 
+  // One plain takeaway under the sources table: where visits come from, and what converts best.
+  const sourceSessions = sourceRows.reduce((n, x) => n + x.sessions, 0);
+  const busiest = [...sourceRows].sort((x, y) => y.sessions - x.sessions)[0];
+  const bestConv = sourceRows.filter((x) => x.sessions >= 100).sort((x, y) => y.orders / y.sessions - x.orders / x.sessions)[0];
+  const sourceNote =
+    busiest && busiest.sessions
+      ? `${busiest.label} brings the most visits, ${pct(busiest.sessions, sourceSessions, 0)} of sessions, and converts at ${pct(busiest.orders, busiest.sessions, 2)}.` +
+        (bestConv && bestConv.id !== busiest.id ? ` ${bestConv.label} converts best, at ${pct(bestConv.orders, bestConv.sessions, 2)}.` : '')
+      : null;
+
   const deviceRows = (Object.keys(DEVICE_LABELS) as Device[])
     .map((dv) => {
       const sessions = a.devices.sessions.find((x) => x.device === dv)?.sessions ?? 0;
@@ -78,12 +88,13 @@ export default async function AnalyticsPage({ searchParams }: Props) {
         actions={<PeriodSwitch periods={PERIODS} current={r.id} href={(id) => `/admin/analytics?period=${id}`} />}
       />
 
-      <section aria-label="Key figures" className="grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-4 max-md:grid-cols-2 max-md:gap-3">
+      {/* Two rows of three: what was sold, then who came and how many bought. */}
+      <section aria-label="Key figures" className="grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-md:gap-3">
         <Kpi label="Net revenue" value={money(cur.revenue)} delta={d(cur.revenue, prev.revenue).text} good={d(cur.revenue, prev.revenue).good} />
         <Kpi label="Orders" value={num(cur.orders)} delta={d(cur.orders, prev.orders).text} good={d(cur.orders, prev.orders).good} />
-        <Kpi label="Conversion rate" value={pct(cur.orders, t.sessions, 2)} delta={d(conv, prevConv).text} good={d(conv, prevConv).good} />
         <Kpi label="Average order" value={money(aov)} delta={d(aov, prevAov).text} good={d(aov, prevAov).good} />
         <Kpi label="Sessions" value={num(t.sessions)} delta={d(t.sessions, tp.sessions).text} good={d(t.sessions, tp.sessions).good} />
+        <Kpi label="Conversion rate" value={pct(cur.orders, t.sessions, 2)} delta={d(conv, prevConv).text} good={d(conv, prevConv).good} />
         <Kpi label="New customers" value={num(a.newCur)} delta={d(a.newCur, a.newPrev).text} good={d(a.newCur, a.newPrev).good} />
       </section>
 
@@ -92,6 +103,8 @@ export default async function AnalyticsPage({ searchParams }: Props) {
           title="Net revenue"
           note={`Last ${r.label} against the ${r.label} before`}
           className="flex-[2_1_560px]"
+          partialLast
+          partialLabel={r.monthly ? 'This month so far' : 'Today so far'}
           points={a.points.map((p) => ({ label: p.label, value: p.revenue, previous: p.prevRevenue, detail: `${plural(p.orders, 'order')} · ${num(p.sessions)} sessions` }))}
         />
         <Card title="Conversion funnel" note="Events in the period. Each step shows the share of the step before." className="flex-[1_1_320px]">
@@ -100,7 +113,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
               const top = funnel[0]!.n || 1;
               const prevN = i ? funnel[i - 1]!.n : 0;
               return (
-                <li key={f.label} className="flex flex-col gap-[7px]">
+                <li key={f.label} className="flex flex-col gap-2">
                   <div className="flex justify-between gap-3 text-[12px]">
                     <span>{f.label}</span>
                     <span className="tabular">
@@ -108,9 +121,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
                       {i ? <span className="text-graphite"> · {pct(f.n, prevN)}</span> : null}
                     </span>
                   </div>
-                  <span aria-hidden="true" className="block h-2 overflow-hidden rounded-full bg-mist">
-                    <span className="block h-full rounded-full bg-ink" style={{ width: `${Math.max(0.5, (f.n / top) * 100)}%` }} />
-                  </span>
+                  <Bar pct={(f.n / top) * 100} lead={i === 0} />
                 </li>
               );
             })}
@@ -164,18 +175,37 @@ export default async function AnalyticsPage({ searchParams }: Props) {
               </tbody>
             </table>
           </div>
+          {sourceNote ? <p className="border-t border-hairline px-6 py-4 text-[12px] leading-relaxed text-graphite max-md:px-[18px]">{sourceNote}</p> : null}
         </Card>
-        <Card title="Devices" note="Share of sessions · conversion" className="flex-[1_1_300px]">
-          <BarList
-            rows={deviceRows.map((x) => ({
-              key: x.id,
-              label: x.label,
-              value: x.sessions,
-              display: pct(x.sessions, deviceSessions, 0),
-              detail: `${pct(x.orders, x.sessions, 2)} convert`,
-            }))}
-          />
-        </Card>
+        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
+          <Card title="Devices" note="Share of sessions · conversion">
+            <BarList
+              rows={deviceRows.map((x) => ({
+                key: x.id,
+                label: x.label,
+                value: x.sessions,
+                display: pct(x.sessions, deviceSessions, 0),
+                detail: `${pct(x.orders, x.sessions, 2)} convert`,
+              }))}
+            />
+          </Card>
+          <Card title="Payment methods" note="Share of orders" className="flex-1">
+            <BarList
+              rows={a.pay.mix.map((x) => ({
+                key: x.type,
+                label: PAYMENT_LABELS[x.type as PaymentType] ?? x.type,
+                value: x.orders,
+                display: pct(x.orders, payTotal, 0),
+                detail: money(x.revenue),
+              }))}
+            />
+            <p className="mt-5 border-t border-hairline pt-4 text-[12px] leading-relaxed text-graphite">
+              {a.pay.refused
+                ? `${plural(a.pay.refused, 'cash-on-delivery parcel')} refused at the door (${pct(a.pay.refused, a.pay.cod)} of COD orders). Courier fees on refusals are a cost of COD.`
+                : 'No cash-on-delivery parcels refused in this period.'}
+            </p>
+          </Card>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-4">
@@ -207,22 +237,6 @@ export default async function AnalyticsPage({ searchParams }: Props) {
               ))}
             </tbody>
           </table>
-        </Card>
-        <Card title="Payment methods" note="Share of orders" className="flex-[1_1_300px]">
-          <BarList
-            rows={a.pay.mix.map((x) => ({
-              key: x.type,
-              label: PAYMENT_LABELS[x.type as PaymentType] ?? x.type,
-              value: x.orders,
-              display: pct(x.orders, payTotal, 0),
-              detail: money(x.revenue),
-            }))}
-          />
-          <p className="mt-5 border-t border-hairline pt-4 text-[12px] leading-relaxed text-graphite">
-            {a.pay.refused
-              ? `${plural(a.pay.refused, 'cash-on-delivery parcel')} refused at the door (${pct(a.pay.refused, a.pay.cod)} of COD orders). Courier fees on refusals are a cost of COD.`
-              : 'No cash-on-delivery parcels refused in this period.'}
-          </p>
         </Card>
       </div>
 
@@ -317,7 +331,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
       <div className="flex flex-wrap gap-4">
         <Card
           title="Retention by first-order month"
-          note="Share of each month’s new customers who ordered again in later months. The latest month is still in progress."
+          note="Share of each month’s new customers who ordered again in later months. Dotted cells are months still in progress."
           className="flex-[2_1_560px]"
           pad={false}
         >
@@ -339,7 +353,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
               <tbody>
                 {a.coh.map((c) => (
                   <tr key={c.key}>
-                    <th scope="row" className="bg-transparent text-left text-[13px] font-normal text-ink">
+                    <th scope="row" className="text-left text-[13px] font-normal text-ink">
                       {c.label}
                     </th>
                     <td className="num">{num(c.size)}</td>
@@ -351,7 +365,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
                       return (
                         <td key={k} className="num">
                           <span
-                            className={`inline-flex min-w-[56px] justify-end px-2 py-1 ${k === c.age ? 'text-graphite italic' : ''}`}
+                            className={`inline-flex min-w-[60px] justify-end rounded-[8px] border-[1.5px] px-2 py-1 ${k === c.age ? 'border-dotted border-field text-graphite' : 'border-transparent'}`}
                             style={{ background: k === c.age ? undefined : SEQUENTIAL_RAMP[step] }}
                             title={k === c.age ? 'Month in progress' : undefined}
                           >

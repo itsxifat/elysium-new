@@ -67,7 +67,7 @@ export function AdminNav({ badges, user }: { badges: Badges; user: { name: strin
   ];
 
   return (
-    <nav aria-label="Admin" className="flex min-h-full flex-col gap-6 px-3 py-5 text-paper max-md:gap-0 max-md:py-0">
+    <nav aria-label="Admin" className="flex min-h-full flex-col gap-4 px-3 py-4 text-paper max-md:gap-0 max-md:py-0">
       <div className="flex items-center justify-between max-md:h-14">
         <Link href="/admin" className="flex min-h-11 items-center gap-3 px-2.5">
           <Mark tone="white" size={28} />
@@ -96,7 +96,7 @@ export function AdminNav({ badges, user }: { badges: Badges; user: { name: strin
       <div
         id="admin-sections"
         className={cn(
-          'flex flex-1 flex-col gap-6 max-md:max-h-[calc(100dvh-56px)] max-md:overflow-y-auto max-md:overscroll-contain max-md:pt-2 max-md:pb-5',
+          'flex flex-1 flex-col gap-4 max-md:max-h-[calc(100dvh-56px)] max-md:gap-6 max-md:overflow-y-auto max-md:overscroll-contain max-md:pt-2 max-md:pb-5',
           !open && 'max-md:hidden',
         )}
       >
@@ -112,8 +112,9 @@ export function AdminNav({ badges, user }: { badges: Badges; user: { name: strin
                 key={it.href}
                 href={it.href}
                 aria-current={current ? 'page' : undefined}
+                // Desk: compact 32px rows so all twelve fit a laptop screen. Phones keep 44px tap targets.
                 className={cn(
-                  'flex min-h-11 items-center gap-3 rounded-xl px-2.5 text-[13px] font-medium',
+                  'flex min-h-11 items-center gap-3 rounded-xl px-2.5 text-[13px] font-medium md:min-h-8 md:rounded-[10px]',
                   current ? 'bg-paper text-ink' : 'text-[#D4D4D4] hover:bg-[#1F1F1F] hover:text-paper',
                 )}
               >
@@ -135,7 +136,8 @@ export function AdminNav({ badges, user }: { badges: Badges; user: { name: strin
           })}
         </div>
       ))}
-      <div className="mt-auto flex flex-col gap-0.5">
+      {/* Phones only: on wider screens these sit in the top bar. */}
+      <div className="mt-auto flex flex-col gap-0.5 md:hidden">
         <Link href="/" className="flex min-h-11 items-center gap-3 px-2.5 text-[13px] font-medium text-[#BDBDBD] hover:text-paper">
           <StorefrontIcon />
           View store

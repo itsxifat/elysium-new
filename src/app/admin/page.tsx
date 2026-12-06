@@ -1,15 +1,16 @@
 import Link from 'next/link';
 import { RevenueChart } from '@/components/admin/RevenueChart';
-import { Card, Kpi, PageHeader, PeriodSwitch } from '@/components/admin/ui';
-import { Chip } from '@/components/ui';
+import { Bar, Card, Kpi, PageHeader, PeriodSwitch } from '@/components/admin/ui';
+import { ChevronRight } from '@/components/icons';
+import { Chip, ProductImage, Swatch } from '@/components/ui';
 import { requireAdmin } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { formatMoney, formatTaka } from '@/lib/money';
 import { ORDER_STATUS, PAYMENT_STATUS } from '@/lib/order-status';
-import { PERIODS, change, dhakaKey, rangeFor } from '@/lib/analytics';
+import { PERIODS, change, dhakaKey, rangeFor, trendSeries } from '@/lib/analytics';
 import { whatsappLink } from '@/lib/bd';
 import { getSettingsFresh } from '@/lib/settings';
-import { formatDate, formatWhen } from '@/lib/utils';
+import { cn, formatDate, formatWhen } from '@/lib/utils';
 
 // The admin layout's title template only applies to child segments, so this page sets its own.
 export const metadata = { title: { absolute: 'Dashboard · Elysium Admin' } };
@@ -25,20 +26,17 @@ export default async function Dashboard({ searchParams }: Props) {
   const { start, prevStart, monthly } = r;
   const period = { id: r.id, label: r.label };
   const now = r.end;
-  const bucket = monthly ? 'month' : 'day';
 
   const [cur, prev, series, categories, top, recent, unfulfilledOld, pendingReviews, openReturns, lowStock, soldOut, settings] = await Promise.all([
     db.$queryRaw<{ revenue: number; orders: number; units: number }[]>`
       SELECT COALESCE(SUM(o."total" - o."refundedTotal"), 0)::float8 AS revenue, COUNT(*)::int AS orders,
              COALESCE((SELECT SUM(i."quantity") FROM "OrderItem" i JOIN "Order" x ON x."id" = i."orderId" WHERE x."createdAt" >= ${start} AND x."status" <> 'cancelled'), 0)::int AS units
       FROM "Order" o WHERE o."createdAt" >= ${start} AND o."status" <> 'cancelled'`,
-    db.$queryRaw<{ revenue: number; orders: number }[]>`
-      SELECT COALESCE(SUM("total" - "refundedTotal"), 0)::float8 AS revenue, COUNT(*)::int AS orders
-      FROM "Order" WHERE "createdAt" >= ${prevStart} AND "createdAt" < ${start} AND "status" <> 'cancelled'`,
-    db.$queryRaw<{ k: string; revenue: number; orders: number }[]>`
-      SELECT to_char(date_trunc(${bucket}, "createdAt" + interval '6 hours'), ${monthly ? 'YYYY-MM' : 'YYYY-MM-DD'}) AS k,
-             SUM("total" - "refundedTotal")::float8 AS revenue, COUNT(*)::int AS orders
-      FROM "Order" WHERE "createdAt" >= ${start} AND "status" <> 'cancelled' GROUP BY 1 ORDER BY 1`,
+    db.$queryRaw<{ revenue: number; orders: number; units: number }[]>`
+      SELECT COALESCE(SUM(o."total" - o."refundedTotal"), 0)::float8 AS revenue, COUNT(*)::int AS orders,
+             COALESCE((SELECT SUM(i."quantity") FROM "OrderItem" i JOIN "Order" x ON x."id" = i."orderId" WHERE x."createdAt" >= ${prevStart} AND x."createdAt" < ${start} AND x."status" <> 'cancelled'), 0)::int AS units
+      FROM "Order" o WHERE o."createdAt" >= ${prevStart} AND o."createdAt" < ${start} AND o."status" <> 'cancelled'`,
+    trendSeries(r),
     db.$queryRaw<{ category: string; revenue: number }[]>`
       SELECT i."category", SUM(i."price" * i."quantity")::float8 AS revenue
       FROM "OrderItem" i JOIN "Order" o ON o."id" = i."orderId"
@@ -62,9 +60,15 @@ export default async function Dashboard({ searchParams }: Props) {
     getSettingsFresh(),
   ]);
 
-  // Every Dhaka day (or month) in the period, with gaps as zero.
-  const byKey = new Map(series.map((x) => [x.k, x]));
-  const points = r.buckets.map((b) => ({ label: b.label, full: b.label, value: byKey.get(b.key)?.revenue ?? 0, orders: byKey.get(b.key)?.orders ?? 0 }));
+  // Every Dhaka day (or month) in the period, with gaps as zero, beside the same bucket of the period before.
+  const points = series.map((x) => ({ label: x.label, value: x.revenue, previous: x.prevRevenue, orders: x.orders }));
+  // The cover photo of each top product, for the list below.
+  const covers = top.length
+    ? await db.productImage.findMany({ where: { productId: { in: top.map((t) => t.productId) } }, orderBy: { position: 'asc' }, select: { productId: true, url: true } })
+    : [];
+  const cover = new Map<string, string>();
+  for (const im of covers) if (!cover.has(im.productId)) cover.set(im.productId, im.url);
+  const topMax = Math.max(1, ...top.map((t) => t.revenue));
 
   const c = cur[0]!;
   const p = prev[0]!;
@@ -106,11 +110,11 @@ export default async function Dashboard({ searchParams }: Props) {
         <Kpi label="Net revenue" value={formatTaka(c.revenue)} {...(() => { const d = delta(c.revenue, p.revenue); return { delta: d.text, good: d.good }; })()} />
         <Kpi label="Orders" value={c.orders.toLocaleString('en-IN')} {...(() => { const d = delta(c.orders, p.orders); return { delta: d.text, good: d.good }; })()} />
         <Kpi label="Average order value" value={formatTaka(aov)} {...(() => { const d = delta(aov, prevAov); return { delta: d.text, good: d.good }; })()} />
-        <Kpi label="Units sold" value={c.units.toLocaleString('en-IN')} />
+        <Kpi label="Units sold" value={c.units.toLocaleString('en-IN')} {...(() => { const d = delta(c.units, p.units); return { delta: d.text, good: d.good }; })()} />
       </section>
 
       <div className="flex flex-wrap gap-4 max-md:order-2">
-        <RevenueChart points={points} title={`Last ${period.label}`} />
+        <RevenueChart points={points} title={`Last ${period.label}`} monthly={monthly} />
         <section aria-labelledby="cat-title" className="card flex min-w-0 flex-[1_1_300px] flex-col gap-5 p-6">
           <div className="flex flex-col gap-1.5">
             <h2 id="cat-title" className="text-[14px] font-medium tracking-normal">
@@ -120,20 +124,18 @@ export default async function Dashboard({ searchParams }: Props) {
           </div>
           {categories.length ? (
             <ul className="flex flex-col gap-4">
-              {categories.slice(0, 7).map((x) => {
+              {categories.slice(0, 7).map((x, i) => {
                 const pct = (x.revenue / catTotal) * 100;
                 return (
-                  <li key={x.category} className="flex flex-col gap-[7px]">
-                    <div className="flex justify-between text-[12px]">
-                      <span>{x.category || 'Other'}</span>
-                      <span className="tabular">
+                  <li key={x.category} className="flex flex-col gap-2">
+                    <div className="flex justify-between gap-4 text-[12px]">
+                      <span className="min-w-0 truncate">{x.category || 'Other'}</span>
+                      <span className="tabular shrink-0">
                         <span className="font-medium">{pct.toFixed(0)}%</span>
                         <span className="text-graphite"> · {formatMoney(x.revenue)}</span>
                       </span>
                     </div>
-                    <span aria-hidden="true" className="block h-2 overflow-hidden rounded-full bg-mist">
-                      <span className="block h-full rounded-full bg-ink" style={{ width: `${pct}%` }} />
-                    </span>
+                    <Bar pct={pct} lead={i === 0} />
                   </li>
                 );
               })}
@@ -234,15 +236,20 @@ export default async function Dashboard({ searchParams }: Props) {
             </ul>
           ) : null}
           {attention.length ? (
-            <ul className="flex flex-col gap-1">
+            <ul className="-my-2 flex flex-col">
               {attention.map((a) => (
-                <li key={a.label}>
-                  <Link href={a.href} className="flex min-h-11 items-center justify-between gap-3 text-[13px] hover:underline hover:underline-offset-4">
-                    <span className="flex items-center gap-3">
-                      <Chip tone={a.tone}>{a.n}</Chip>
-                      {a.label}
+                <li key={a.label} className="border-b border-hairline last:border-b-0">
+                  <Link href={a.href} className="group flex min-h-14 items-center gap-4 py-2 text-[13px]">
+                    <span
+                      className={cn(
+                        'tabular min-w-10 shrink-0 text-[22px] leading-none font-medium tracking-[-0.02em]',
+                        a.tone === 'critical' ? 'text-critical' : 'text-ink',
+                      )}
+                    >
+                      {a.n.toLocaleString('en-IN')}
                     </span>
-                    <span aria-hidden="true">→</span>
+                    <span className="min-w-0 flex-1 underline-offset-4 group-hover:underline">{a.label}</span>
+                    <ChevronRight className="shrink-0 text-graphite transition-transform duration-150 group-hover:translate-x-0.5" />
                   </Link>
                 </li>
               ))}
@@ -272,10 +279,16 @@ export default async function Dashboard({ searchParams }: Props) {
                 {top.map((t, i) => (
                   <tr key={t.productId}>
                     <td>
-                      <span className="tabular mr-3 text-graphite">{i + 1}</span>
-                      <Link href={`/admin/products/${t.productId}`} className="hover:underline hover:underline-offset-4">
-                        {t.name}
-                      </Link>
+                      <span className="flex items-center gap-3">
+                        <span className="tabular w-3 shrink-0 text-graphite">{i + 1}</span>
+                        <ProductImage src={cover.get(t.productId)} alt="" sizes="40px" className="h-12 w-9 shrink-0 rounded-[8px]" />
+                        <span className="flex min-w-0 flex-1 flex-col gap-2">
+                          <Link href={`/admin/products/${t.productId}`} className="line-clamp-2 hover:underline hover:underline-offset-4">
+                            {t.name}
+                          </Link>
+                          <Bar pct={(t.revenue / topMax) * 100} lead={i === 0} />
+                        </span>
+                      </span>
                     </td>
                     <td className="num">{t.units}</td>
                     <td className="num">{formatMoney(t.revenue)}</td>
@@ -315,13 +328,14 @@ export default async function Dashboard({ searchParams }: Props) {
                       <Link href={`/admin/products/${v.product.id}`} className="hover:underline hover:underline-offset-4">
                         {v.product.name}
                       </Link>
-                      <span className="text-graphite">
-                        {' '}
-                        · {v.colour}, {v.size}
+                      <span className="mt-1 flex items-center gap-2 text-[12px] text-graphite">
+                        <Swatch hex={v.colourHex} size={9} />
+                        {v.colour} · {v.size}
                       </span>
                     </td>
                     <td className="num">
-                      <Chip tone={v.stock <= 2 ? 'critical' : 'attention'}>{v.stock} left</Chip>
+                      <span className={cn('tabular font-medium whitespace-nowrap', v.stock <= 2 ? 'text-critical' : 'text-ink')}>{v.stock} left</span>
+                      <span className="tabular block text-[12px] text-graphite">reorder at {v.reorderPoint}</span>
                     </td>
                   </tr>
                 ))}

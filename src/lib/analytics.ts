@@ -107,7 +107,8 @@ async function traffic(from: Date, to: Date): Promise<Traffic> {
 }
 
 /** Revenue, orders and sessions per bucket, for the period and the one before it (aligned by position). */
-async function series(r: Range) {
+/** Revenue, orders and sessions per day (or month) of the period, each beside the same bucket of the period before. */
+export async function trendSeries(r: Range) {
   const unit = r.monthly ? 'month' : 'day';
   const [orders, sessions] = await Promise.all([
     db.$queryRaw<{ k: string; revenue: number; orders: number }[]>`
@@ -291,7 +292,7 @@ export async function getAnalytics(r: Range) {
     traffic(r.prevStart, r.start),
     newCustomers(r.start, r.end),
     newCustomers(r.prevStart, r.start),
-    series(r),
+    trendSeries(r),
     bySource(r),
     byDevice(r),
     geography(r),
