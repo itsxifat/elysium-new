@@ -29,7 +29,7 @@ export default async function WriteReviewPage({ params }: Props) {
   const sizes = sortSizes([...new Set(product.colours.flatMap((c) => c.sizes.map((s) => s.size)))]);
 
   return (
-    <div className="px-gutter pt-14 pb-[clamp(80px,8.9vw,128px)]">
+    <div className="px-gutter pt-8 pb-16 md:pt-14 md:pb-[clamp(80px,8.9vw,128px)]">
       <div className="mx-auto max-w-[1120px]">
         <Link href={`/products/${product.slug}`} className="link-u inline-flex min-h-8 items-center gap-2.5 text-[13px] font-medium">
           <ArrowLeft />

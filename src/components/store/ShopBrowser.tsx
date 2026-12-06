@@ -80,15 +80,25 @@ export function ShopBrowser({ items, editorial }: { items: CatalogEntry[]; edito
   return (
     <>
       {/* Sticky toolbar */}
-      <div className="px-gutter sticky top-[var(--header-h,64px)] z-30 mt-3 flex min-h-[57px] flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-hairline bg-paper py-1.5 text-[13px] font-medium">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <button type="button" onClick={() => setDrawer(true)} className="inline-flex h-11 items-center gap-2.5" aria-haspopup="dialog">
+      {/* Phones: two pills, Filter and Sort, side by side under the header, within thumb reach. */}
+      <div className="px-gutter sticky top-[var(--header-h,64px)] z-30 mt-3 flex min-h-[57px] flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-hairline bg-paper py-1.5 text-[13px] font-medium max-md:mt-1 max-md:min-h-0 max-md:flex-nowrap max-md:gap-2 max-md:border-b-0 max-md:py-2">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 max-md:flex-1">
+          <button
+            type="button"
+            onClick={() => setDrawer(true)}
+            className="inline-flex h-11 items-center gap-2.5 max-md:h-10 max-md:w-full max-md:justify-center max-md:rounded-full max-md:bg-bone"
+            aria-haspopup="dialog"
+          >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
               <path d="M1 4.5h8M13 4.5h2M1 11.5h2M7 11.5h8" />
               <rect x="9" y="2.5" width="4" height="4" />
               <rect x="3" y="9.5" width="4" height="4" />
             </svg>
-            <span>Filter &amp; sort{chips.length ? ` (${chips.length})` : ''}</span>
+            <span>
+              <span className="md:hidden">Filter</span>
+              <span className="max-md:hidden">Filter &amp; sort</span>
+              {chips.length ? ` (${chips.length})` : ''}
+            </span>
           </button>
           {chips.length ? (
             <>
@@ -105,19 +115,24 @@ export function ShopBrowser({ items, editorial }: { items: CatalogEntry[]; edito
                   <CloseIcon size={10} />
                 </button>
               ))}
-              <button type="button" onClick={clearAll} className="h-11 text-[12px] text-graphite underline underline-offset-4">
+              <button type="button" onClick={clearAll} className="h-11 text-[12px] text-graphite underline underline-offset-4 max-md:hidden">
                 Clear all
               </button>
             </>
           ) : null}
         </div>
-        <div className="flex items-center gap-4">
-          <label className="relative inline-flex h-11 items-center gap-2">
-            <span>Sort:</span>
+        <div className="flex items-center gap-4 max-md:flex-1">
+          {/* Phones: the pill shows the choice in the toolbar's own size, and the real select lies
+              invisibly over the whole pill (its text at 16px, so the phone doesn't zoom in on it). */}
+          <label className="relative inline-flex h-11 items-center gap-2 max-md:h-10 max-md:w-full max-md:justify-center max-md:rounded-full max-md:bg-bone max-md:px-4 max-md:has-[select:focus-visible]:outline-2 max-md:has-[select:focus-visible]:outline-offset-2 max-md:has-[select:focus-visible]:outline-ink">
+            <span className="max-md:sr-only">Sort:</span>
+            <span aria-hidden="true" className="truncate font-medium md:hidden">
+              {SORTS.find((s) => s.id === query.sort)?.label}
+            </span>
             <select
               value={query.sort}
               onChange={(e) => update({ sort: e.target.value })}
-              className="h-11 cursor-pointer appearance-none bg-transparent pr-5 font-medium outline-offset-2"
+              className="h-11 cursor-pointer appearance-none bg-transparent pr-5 font-medium outline-offset-2 max-md:absolute max-md:inset-0 max-md:h-full max-md:w-full max-md:opacity-0"
             >
               {SORTS.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -125,7 +140,7 @@ export function ShopBrowser({ items, editorial }: { items: CatalogEntry[]; edito
                 </option>
               ))}
             </select>
-            <ChevronDown className="pointer-events-none absolute right-0" />
+            <ChevronDown className="pointer-events-none absolute right-0 max-md:static max-md:shrink-0" />
           </label>
           <div className="hidden gap-0.5 md:flex">
             {([2, 4] as const).map((n) => (
@@ -160,7 +175,7 @@ export function ShopBrowser({ items, editorial }: { items: CatalogEntry[]; edito
       </div>
 
       {/* Grid */}
-      <section aria-label="Products" className="px-gutter pt-8">
+      <section aria-label="Products" className="px-gutter pt-4 md:pt-8">
         <p className="sr-only" aria-live="polite">
           {plural(result.total, 'piece')} shown
         </p>
@@ -173,7 +188,7 @@ export function ShopBrowser({ items, editorial }: { items: CatalogEntry[]; edito
             </button>
           </div>
         ) : (
-          <ul className={cn('grid grid-cols-2 gap-x-4 gap-y-14', gridCols)}>
+          <ul className={cn('grid grid-cols-2 gap-x-3 gap-y-9 md:gap-x-4 md:gap-y-14', gridCols)}>
             {shown.map((p, i) => (
               <ShopItem key={p.id} index={i} product={p} cols={cols} editorial={showEditorial && i === 3 ? editorial : null} />
             ))}
@@ -182,7 +197,7 @@ export function ShopBrowser({ items, editorial }: { items: CatalogEntry[]; edito
       </section>
 
       {result.total > 0 ? (
-        <div className="px-gutter flex flex-col items-center gap-4 pt-20 pb-32">
+        <div className="px-gutter flex flex-col items-center gap-4 pt-12 pb-20 md:pt-20 md:pb-32">
           <span className="tabular text-[12px] text-graphite">
             Showing {shown.length} of {result.total}
           </span>
@@ -198,9 +213,9 @@ export function ShopBrowser({ items, editorial }: { items: CatalogEntry[]; edito
       ) : null}
 
       {/* Filter drawer */}
-      <dialog ref={dialogRef} className="drawer" aria-labelledby="filter-title" onClose={() => setDrawer(false)} onClick={(e) => e.target === dialogRef.current && setDrawer(false)}>
+      <dialog ref={dialogRef} className="drawer sheet" aria-labelledby="filter-title" onClose={() => setDrawer(false)} onClick={(e) => e.target === dialogRef.current && setDrawer(false)}>
         <div className="flex h-full flex-col">
-          <div className="flex h-16 shrink-0 items-center justify-between border-b border-hairline px-6">
+          <div className="flex h-16 shrink-0 items-center justify-between border-b border-hairline px-6 max-md:h-14 max-md:px-5">
             <h2 id="filter-title" className="text-[15px]">
               Filter &amp; sort
             </h2>
@@ -208,7 +223,7 @@ export function ShopBrowser({ items, editorial }: { items: CatalogEntry[]; edito
               <CloseIcon />
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto px-6">
+          <div className="flex-1 overflow-y-auto px-6 max-md:px-5">
             <fieldset className="border-b border-hairline py-6">
               <legend className="float-left mb-4 w-full text-[13px] font-medium">Sort by</legend>
               <div className="clear-both flex flex-col">
@@ -268,7 +283,7 @@ export function ShopBrowser({ items, editorial }: { items: CatalogEntry[]; edito
               </label>
             </div>
           </div>
-          <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-hairline p-6">
+          <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-hairline p-6 max-md:p-4">
             <button type="button" onClick={clearAll} className="btn btn-quiet" disabled={!chips.length}>
               Clear all
             </button>
@@ -293,7 +308,7 @@ function ShopItem({ product, index, cols, editorial }: { product: CatalogEntry; 
         <li className="col-span-2">
           <Link
             href={editorial.href}
-            className="dark group relative flex h-full min-h-[440px] items-end overflow-hidden p-7 text-paper"
+            className="dark group relative flex h-full min-h-[360px] items-end overflow-hidden p-6 text-paper md:min-h-[440px] md:p-7"
             style={{ background: 'radial-gradient(120% 100% at 65% 30%, #3B3937 0%, #181818 100%)' }}
           >
             {editorial.image ? (

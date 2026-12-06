@@ -49,6 +49,12 @@
 
 /* ------------------------------------------------------------------ base */
 @layer base {
+  /* A table that scrolls sideways inside its wrapper keeps everything in it, screen-reader-only
+     labels included, inside that wrapper. Without this, those labels (absolutely positioned) take
+     their place from the page instead and push it wider than a phone's screen. */
+  .overflow-x-auto:has(> table) {
+    position: relative;
+  }
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
@@ -705,22 +711,73 @@
     color: var(--color-ink);
   }
 
+  /* ---------------------------------------------------------------- phone patterns
+     Below md the store is designed for one thumb: rows of cards swipe sideways instead of
+     stacking, panels rise from the bottom, and actions stick where the thumb is. */
+
+  /* A row that swipes on phones, snapping card by card with the next one peeking. Wider screens
+     keep whatever grid the element also declares (md:grid ...). */
+  @media (max-width: 760px) {
+    .rail {
+      display: flex;
+      gap: 12px;
+      margin-inline: calc(-1 * clamp(20px, 2.8vw, 40px));
+      padding-inline: clamp(20px, 2.8vw, 40px);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: clamp(20px, 2.8vw, 40px);
+    }
+    .rail > * {
+      flex: none;
+      scroll-snap-align: start;
+    }
+    /* The menu drawer fills the phone's screen, square, like a page of its own. */
+    .drawer-left {
+      width: 100vw;
+      border-radius: 0;
+    }
+    /* A dialog that is a side drawer or a centred modal on wide screens rises from the bottom here. */
+    .sheet {
+      inset: auto 0 0 0;
+      width: 100vw;
+      max-width: 100vw;
+      height: auto;
+      max-height: min(88dvh, 100dvh - 48px);
+      margin: auto 0 0;
+      border-radius: 24px 24px 0 0;
+      padding-bottom: env(safe-area-inset-bottom);
+      animation: sheet-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    /* Open, the sheet is a column, so a long body scrolls inside it and its footer stays put. */
+    .sheet[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    .sheet[open] > * {
+      flex: 0 1 auto;
+      min-height: 0;
+    }
+    .sheet::before {
+      content: '';
+      display: block;
+      width: 36px;
+      height: 4px;
+      margin: 8px auto 0;
+      border-radius: 9999px;
+      background: var(--color-line);
+    }
+  }
+  /* Keeps a bar clear of the phone's home indicator. */
+  .pb-safe {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
   .skeleton {
     border-radius: var(--radius-control);
     background: linear-gradient(90deg, #f0eeea 0%, #f7f6f3 50%, #f0eeea 100%);
     background-size: 200% 100%;
     animation: shimmer 1.4s ease-in-out infinite;
-  }
-
-  /* Home page hero slider (HeroSlider.tsx) */
-  .hero-progress {
-    transform-origin: left center;
-    animation-name: hero-progress;
-    animation-timing-function: linear;
-    animation-fill-mode: both;
-  }
-  .hero-fade {
-    animation: hero-fade 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 }
 
@@ -744,22 +801,24 @@
   }
 }
 
-@keyframes hero-progress {
+@keyframes sheet-up {
   from {
-    transform: scaleX(0);
+    transform: translateY(24px);
+    opacity: 0.6;
   }
   to {
-    transform: scaleX(1);
+    transform: none;
+    opacity: 1;
   }
 }
 
-@keyframes hero-fade {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+/* Phones zoom the whole page into a field whose text is under 16px as soon as it's focused. On
+   phones every field's text is at least 16px. Left outside the layers on purpose, so it holds over
+   any text-size utility on a field; the search fields, set larger already, are left alone. */
+@media (max-width: 760px) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='search'], [type='hidden']),
+  select,
+  textarea {
+    font-size: 16px;
   }
 }

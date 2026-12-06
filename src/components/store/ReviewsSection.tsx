@@ -86,16 +86,16 @@ export function ReviewsSection({ slug, summary }: { slug: string; summary: Revie
   const shown = filtered.slice(0, limit);
 
   return (
-    <section id="reviews" aria-labelledby="reviews-title" className="px-gutter py-section flex scroll-mt-24 flex-wrap items-start gap-x-20 gap-y-14 border-t border-hairline">
-      <div className="flex max-w-[380px] flex-[1_1_300px] flex-col gap-8">
-        <h2 id="reviews-title" className="text-[28px] leading-[1.1] tracking-[-0.02em]">
+    <section id="reviews" aria-labelledby="reviews-title" className="px-gutter flex scroll-mt-24 flex-wrap items-start gap-x-20 gap-y-8 border-t border-hairline py-12 md:py-section md:gap-y-14">
+      <div className="flex max-w-[380px] flex-[1_1_300px] flex-col gap-6 md:gap-8">
+        <h2 id="reviews-title" className="text-[22px] leading-[1.1] tracking-[-0.02em] md:text-[28px]">
           Reviews
         </h2>
         {summary.count ? (
           <>
             <div className="flex flex-col gap-3">
               <div className="flex items-baseline gap-4">
-                <span className="tabular text-[64px] leading-[0.9] font-normal tracking-[-0.04em]">{summary.average.toFixed(1)}</span>
+                <span className="tabular text-[52px] leading-[0.9] font-normal tracking-[-0.04em] md:text-[64px]">{summary.average.toFixed(1)}</span>
                 <span aria-hidden="true" className="flex gap-1">
                   {[1, 2, 3, 4, 5].map((i) => (
                     <span key={i} className="relative h-3.5 w-3.5 overflow-hidden rounded-full bg-line">
@@ -153,15 +153,16 @@ export function ReviewsSection({ slug, summary }: { slug: string; summary: Revie
         ) : (
           <p className="text-[14px] leading-relaxed text-graphite">No reviews yet. Bought this piece? Tell others how it wears.</p>
         )}
-        <Link href={`/products/${slug}/review`} className="btn btn-secondary h-12 px-7" rel="nofollow">
+        <Link href={`/products/${slug}/review`} className="btn btn-secondary h-12 px-7 max-md:self-stretch" rel="nofollow">
           Write a review
         </Link>
       </div>
 
       {summary.count ? (
         <div className="flex min-w-0 flex-[2.2_1_560px] flex-col">
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-hairline pb-5">
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter reviews">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-hairline pb-5 max-md:pb-3">
+            {/* Phones: the topic chips are one row that swipes. */}
+            <div className="rail flex flex-wrap gap-1.5 max-md:w-[calc(100%+2*clamp(20px,2.8vw,40px))] max-md:flex-nowrap max-md:gap-1.5" role="group" aria-label="Filter reviews">
               {topics.map((t) => (
                 <button
                   key={t.name}
@@ -175,9 +176,17 @@ export function ReviewsSection({ slug, summary }: { slug: string; summary: Revie
                 </button>
               ))}
             </div>
-            <label className="relative inline-flex h-11 items-center gap-2 text-[13px] font-medium">
-              <span>Sort:</span>
-              <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="h-11 cursor-pointer appearance-none bg-transparent pr-5 font-medium">
+            {/* Phones: the choice is shown in a span, with the real select invisibly over it (16px, so no zoom). */}
+            <label className="relative inline-flex h-11 items-center gap-2 text-[13px] font-medium max-md:pr-5 max-md:has-[select:focus-visible]:outline-2 max-md:has-[select:focus-visible]:outline-ink">
+              <span className="max-md:text-graphite">Sort:</span>
+              <span aria-hidden="true" className="md:hidden">
+                {SORTS.find((s) => s.id === sort)?.label}
+              </span>
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value as typeof sort)}
+                className="h-11 cursor-pointer appearance-none bg-transparent pr-5 font-medium max-md:absolute max-md:inset-0 max-md:h-full max-md:w-full max-md:opacity-0"
+              >
                 {SORTS.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.label}
@@ -203,7 +212,7 @@ export function ReviewsSection({ slug, summary }: { slug: string; summary: Revie
             const c = counts[r.id] ?? { y: r.helpfulYes, n: r.helpfulNo };
             const voted = votes[r.id];
             return (
-              <article key={r.id} className="flex flex-col gap-3.5 border-b border-hairline py-8">
+              <article key={r.id} className="flex flex-col gap-3 border-b border-hairline py-6 md:gap-3.5 md:py-8">
                 <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
                   <div className="flex items-center gap-3.5">
                     <span role="img" aria-label={`Rated ${r.rating} out of 5`} className="flex gap-[3px]">
@@ -276,12 +285,12 @@ export function ReviewsSection({ slug, summary }: { slug: string; summary: Revie
           })}
 
           {filtered.length > 0 ? (
-            <div className="flex flex-col items-center gap-3.5 pt-10">
+            <div className="flex flex-col items-center gap-3.5 pt-8 md:pt-10">
               <span className="tabular text-[12px] text-graphite">
                 Showing {shown.length} of {filtered.length}
               </span>
               {shown.length < filtered.length ? (
-                <button type="button" onClick={() => setLimit((l) => l + STEP)} className="btn btn-secondary h-12 px-10">
+                <button type="button" onClick={() => setLimit((l) => l + STEP)} className="btn btn-secondary h-12 px-10 max-md:w-full">
                   More reviews
                 </button>
               ) : null}

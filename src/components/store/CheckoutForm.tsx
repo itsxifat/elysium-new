@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useActionState, useEffect, useState } from 'react';
 import { placeOrder } from '@/actions/checkout';
-import { GiftIcon, LockIcon } from '@/components/icons';
+import { ChevronDown, GiftIcon, LockIcon } from '@/components/icons';
 import { FieldError, ProductImage } from '@/components/ui';
 import { DIVISIONS, ZONE_LABELS, formatBdMobile, zoneFor } from '@/lib/bd';
 import { formatMoney } from '@/lib/money';
@@ -76,10 +76,63 @@ export function CheckoutForm({
 
   const err = (k: string) => (e[k] ? { 'aria-invalid': true as const, 'aria-describedby': `co-${k}-error` } : {});
 
+  // The order summary: a panel beside the form on wide screens, a fold-out under the title on phones.
+  const summary = (
+    <>
+      <ul className="flex flex-col gap-4">
+        {lines.map((l) => (
+          <li key={l.id} className="flex items-center gap-3.5">
+            <ProductImage src={l.image} alt="" tone={l.colourHex} sizes="56px" className="aspect-[3/4] w-14 shrink-0 rounded-[10px]" />
+            <div className="flex flex-1 flex-col gap-1 text-[13px]">
+              <span className="font-medium">{l.name}</span>
+              <span className="text-graphite">
+                {l.colour} · {l.size} · Qty {l.quantity}
+              </span>
+            </div>
+            <span className="tabular text-[13px]">{formatMoney(l.price * l.quantity)}</span>
+          </li>
+        ))}
+      </ul>
+      <dl className="flex flex-col gap-3 border-t border-line pt-5 text-[13px]">
+        <Row label="Subtotal" value={formatMoney(totals.subtotal)} />
+        {totals.discount > 0 ? <Row label={`Promo ${discount?.code}`} value={`−${formatMoney(totals.discount)}`} /> : null}
+        <Row label={`Delivery · ${zone === 'dhaka' ? 'Dhaka' : 'outside Dhaka'}`} value={totals.shipping === 0 ? 'Free' : formatMoney(totals.shipping)} />
+      </dl>
+      <div className="flex flex-col gap-1.5 border-t border-line pt-[18px]">
+        <div className="flex items-baseline justify-between">
+          <span className="text-[15px] font-medium">Total</span>
+          <span className="tabular text-[22px] font-medium tracking-[-0.02em]">{formatMoney(totals.total)}</span>
+        </div>
+        <span className="self-end text-[12px] text-graphite">Includes {formatMoney(totals.vat)} VAT</span>
+      </div>
+      {totals.freeShippingRemaining > 0 ? (
+        <p className="text-[12px] leading-relaxed text-body">Add {formatMoney(totals.freeShippingRemaining)} more for free delivery anywhere in Bangladesh.</p>
+      ) : null}
+      <Link href="/bag" className="link self-start">
+        Edit bag
+      </Link>
+    </>
+  );
+
   return (
-    <div className="mx-auto flex max-w-[1280px] flex-wrap items-start gap-x-24 gap-y-12 px-[clamp(20px,2.8vw,40px)] pt-12 pb-24">
-      <form action={action} className="flex max-w-[680px] min-w-0 flex-[1.4_1_520px] flex-col gap-12" noValidate>
-        <h1 className="text-[clamp(32px,2.8vw,40px)] leading-none tracking-[-0.03em]">Checkout</h1>
+    <div className="mx-auto flex max-w-[1280px] flex-wrap items-start gap-x-24 gap-y-12 px-[clamp(20px,2.8vw,40px)] pt-6 pb-16 md:pt-12 md:pb-24">
+      <form action={action} className="flex max-w-[680px] min-w-0 flex-[1.4_1_520px] flex-col gap-10 md:gap-12" noValidate>
+        <div className="flex flex-col gap-4">
+          <h1 className="text-[clamp(28px,2.8vw,40px)] leading-none tracking-[-0.03em]">Checkout</h1>
+          {/* Phones: what you're buying and the total, folded into one bar you can open. */}
+          <details className="group rounded-card bg-bone md:hidden">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 text-[13px] [&::-webkit-details-marker]:hidden">
+              <span className="flex items-center gap-2 font-medium">
+                <span className="group-open:hidden">Show order summary</span>
+                <span className="hidden group-open:inline">Hide order summary</span>
+                <span className="text-graphite">({count})</span>
+                <ChevronDown className="transition-transform group-open:rotate-180" />
+              </span>
+              <span className="tabular text-[16px] font-medium tracking-[-0.01em]">{formatMoney(totals.total)}</span>
+            </summary>
+            <div className="flex flex-col gap-5 px-5 pt-1 pb-5">{summary}</div>
+          </details>
+        </div>
 
         {state.message ? (
           <p role="alert" className="notice notice-error">
@@ -126,13 +179,13 @@ export function CheckoutForm({
             />
             {e.phone ? <FieldError id="co-phone-error" message={e.phone} /> : <p id="co-phone-help" className="help">The courier calls this number before delivering. We text your order updates to it.</p>}
           </div>
-          <fieldset className="flex flex-col gap-1">
+          <fieldset className="flex flex-col">
             <legend className="sr-only">Marketing preferences</legend>
             <label className="check pt-0 text-[13px] text-body">
               <input type="checkbox" name="newsletter" defaultChecked={user?.newsletter} />
               <span>Email me about new collections and offers</span>
             </label>
-            <label className="check text-[13px] text-body">
+            <label className="check pt-0 text-[13px] text-body">
               <input type="checkbox" name="smsOptIn" defaultChecked={v.smsOptIn === 'on'} />
               <span>Text me about new collections and offers</span>
             </label>
@@ -147,8 +200,8 @@ export function CheckoutForm({
           {addresses.length ? (
             <div role="radiogroup" aria-label="Saved addresses" className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
               {addresses.map((a) => (
-                <label key={a.id} className={cn('flex cursor-pointer gap-3 border p-4 text-[13px]', addressId === a.id ? 'border-ink' : 'border-line hover:border-field')}>
-                  <input type="radio" name="savedAddress" checked={addressId === a.id} onChange={() => pickAddress(a.id)} className="mt-0.5 accent-ink" />
+                <label key={a.id} className={cn('flex cursor-pointer items-start gap-3 border p-4 text-[13px]', addressId === a.id ? 'border-ink' : 'border-line hover:border-field')}>
+                  <input type="radio" name="savedAddress" checked={addressId === a.id} onChange={() => pickAddress(a.id)} className="mt-[3px] shrink-0 accent-ink" />
                   <span className="leading-relaxed">
                     <span className="font-medium">{a.name}</span>
                     <br />
@@ -331,7 +384,7 @@ export function CheckoutForm({
           <FieldError id="co-paymentType-error" message={e.paymentType} />
 
           {pay === 'bkash' || pay === 'nagad' ? (
-            <div className="flex flex-col gap-4 rounded-card bg-bone p-6">
+            <div className="flex flex-col gap-4 rounded-card bg-bone p-5 md:p-6">
               <div>
                 <label className="label" htmlFor="co-wallet">
                   {PAYMENT_LABELS[pay]} account number
@@ -357,7 +410,7 @@ export function CheckoutForm({
           ) : null}
 
           {pay === 'card' ? (
-          <div className="grid grid-cols-1 gap-4 rounded-card bg-bone p-6 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 rounded-card bg-bone p-5 sm:grid-cols-2 md:p-6">
             <div className="sm:col-span-2">
               <label className="label" htmlFor="co-card">
                 Card number
@@ -431,7 +484,7 @@ export function CheckoutForm({
           ) : null}
 
           {pay === 'cod' ? (
-            <p className="rounded-card bg-bone p-6 text-[13px] leading-relaxed text-body">
+            <p className="rounded-card bg-bone p-5 text-[13px] leading-relaxed text-body md:p-6">
               Please have {formatMoney(totals.total)} ready. You can check the parcel with the courier before you pay.
             </p>
           ) : null}
@@ -440,7 +493,7 @@ export function CheckoutForm({
         </section>
 
 
-        <div className="flex flex-col gap-3.5 border-t border-hairline pt-8">
+        <div className="flex flex-col gap-3.5 border-t border-hairline pt-6 md:pt-8">
           <button type="submit" disabled={pending} className="btn btn-primary h-14 text-[14px] tracking-[0.01em]">
             <LockIcon size={16} />
             {pending ? 'Placing your order…' : pay === 'cod' ? `Confirm order · ${formatMoney(totals.total)}` : `Pay ${formatMoney(totals.total)}`}
@@ -459,44 +512,11 @@ export function CheckoutForm({
         </div>
       </form>
 
-      <aside aria-labelledby="co-summary" className="flex max-w-[460px] flex-[1_1_340px] flex-col gap-[22px] rounded-card bg-bone p-8 md:sticky md:top-6">
+      <aside aria-labelledby="co-summary" className="flex max-w-[460px] flex-[1_1_340px] flex-col gap-[22px] rounded-card bg-bone p-8 max-md:hidden md:sticky md:top-6">
         <h2 id="co-summary" className="text-[15px] tracking-normal">
           In your bag <span className="font-normal text-graphite">({count})</span>
         </h2>
-        <ul className="flex flex-col gap-4">
-          {lines.map((l) => (
-            <li key={l.id} className="flex items-center gap-3.5">
-              <ProductImage src={l.image} alt="" tone={l.colourHex} sizes="56px" className="aspect-[3/4] w-14 shrink-0 rounded-[10px]" />
-              <div className="flex flex-1 flex-col gap-1 text-[13px]">
-                <span className="font-medium">{l.name}</span>
-                <span className="text-graphite">
-                  {l.colour} · {l.size} · Qty {l.quantity}
-                </span>
-              </div>
-              <span className="tabular text-[13px]">{formatMoney(l.price * l.quantity)}</span>
-            </li>
-          ))}
-        </ul>
-        <dl className="flex flex-col gap-3 border-t border-line pt-5 text-[13px]">
-          <Row label="Subtotal" value={formatMoney(totals.subtotal)} />
-          {totals.discount > 0 ? <Row label={`Promo ${discount?.code}`} value={`−${formatMoney(totals.discount)}`} /> : null}
-          <Row label={`Delivery · ${zone === 'dhaka' ? 'Dhaka' : 'outside Dhaka'}`} value={totals.shipping === 0 ? 'Free' : formatMoney(totals.shipping)} />
-        </dl>
-        <div className="flex flex-col gap-1.5 border-t border-line pt-[18px]">
-          <div className="flex items-baseline justify-between">
-            <span className="text-[15px] font-medium">Total</span>
-            <span className="tabular text-[22px] font-medium tracking-[-0.02em]" aria-live="polite">
-              {formatMoney(totals.total)}
-            </span>
-          </div>
-          <span className="self-end text-[12px] text-graphite">Includes {formatMoney(totals.vat)} VAT</span>
-        </div>
-        {totals.freeShippingRemaining > 0 ? (
-          <p className="text-[12px] leading-relaxed text-body">Add {formatMoney(totals.freeShippingRemaining)} more for free delivery anywhere in Bangladesh.</p>
-        ) : null}
-        <Link href="/bag" className="link self-start">
-          Edit bag
-        </Link>
+        {summary}
       </aside>
     </div>
   );

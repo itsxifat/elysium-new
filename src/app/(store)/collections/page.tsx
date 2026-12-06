@@ -16,22 +16,22 @@ export const metadata: Metadata = {
 export default async function CollectionsPage() {
   const collections = (await getCollections()).filter((c) => c.count > 0);
   return (
-    <div className="px-gutter pt-10 pb-[clamp(80px,8.9vw,128px)]">
+    <div className="px-gutter pt-6 pb-[clamp(64px,8.9vw,128px)] md:pt-10">
       <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Collections' }]} />
-      <div className="mt-6 mb-14 flex flex-wrap items-end justify-between gap-x-12 gap-y-5">
-        <h1 className="text-[clamp(40px,3.9vw,56px)] leading-none tracking-[-0.035em]">Collections</h1>
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-x-12 gap-y-3 md:mt-6 md:mb-14 md:gap-y-5">
+        <h1 className="text-[clamp(34px,3.9vw,56px)] leading-none tracking-[-0.035em]">Collections</h1>
         <p className="max-w-[40ch] text-[14px] leading-relaxed text-graphite">
           Seasonal collections and considered edits, each built around a single idea.
         </p>
       </div>
-      <ul className="grid grid-cols-1 gap-x-4 gap-y-16 md:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-x-4 gap-y-10 md:grid-cols-2 md:gap-y-16">
         {collections.map((c, i) => (
           <li key={c.slug} className={i === 0 ? 'md:col-span-2' : undefined}>
-            <Link href={`/collections/${c.slug}`} className="group flex flex-col gap-5">
+            <Link href={`/collections/${c.slug}`} className="group flex flex-col gap-3.5 md:gap-5">
               {(() => {
                 const src = i === 0 ? c.banner || c.image : c.image;
                 return (
-                  <div className={`ph overflow-hidden ${i === 0 ? 'aspect-[16/9]' : 'aspect-[4/5]'}`} style={src ? undefined : placeholderStyle(c.tone)}>
+                  <div className={`ph overflow-hidden ${i === 0 ? 'aspect-[4/3] md:aspect-[16/9]' : 'aspect-[4/5]'}`} style={src ? undefined : placeholderStyle(c.tone)}>
                     {src ? (
                       <Image
                         src={src}
@@ -45,11 +45,11 @@ export default async function CollectionsPage() {
                   </div>
                 );
               })()}
-              <div className="flex flex-wrap items-baseline justify-between gap-4">
-                <h2 className="text-[24px] tracking-[-0.02em]">{c.name}</h2>
-                <span className="link">Shop {c.count} pieces</span>
+              <div className="flex items-baseline justify-between gap-4">
+                <h2 className="text-[20px] tracking-[-0.02em] md:text-[24px]">{c.name}</h2>
+                <span className="link shrink-0 max-md:text-[13px]">Shop {c.count} pieces</span>
               </div>
-              {c.description ? <p className="-mt-2 max-w-[56ch] text-[14px] leading-relaxed text-graphite">{c.description}</p> : null}
+              {c.description ? <p className="-mt-2 max-w-[56ch] text-[14px] leading-relaxed text-graphite max-md:-mt-1 max-md:line-clamp-2">{c.description}</p> : null}
             </Link>
           </li>
         ))}

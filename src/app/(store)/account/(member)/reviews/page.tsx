@@ -49,7 +49,7 @@ export default async function YourReviewsPage() {
           })}
         </ul>
       ) : (
-        <div className="flex flex-col items-start gap-3 rounded-card bg-bone p-8">
+        <div className="flex flex-col items-start gap-3 rounded-card bg-bone p-6 md:p-8">
           <p className="text-[15px]">You haven’t written any reviews yet.</p>
           <p className="text-[13px] text-graphite">Find a delivered order and choose “Write a review” next to any piece.</p>
         </div>

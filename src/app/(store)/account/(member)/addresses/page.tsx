@@ -24,9 +24,9 @@ export default async function AddressesPage() {
       {addresses.length ? (
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {addresses.map((a) => (
-            <li key={a.id} className="flex flex-col justify-between gap-4 rounded-card bg-bone p-6">
+            <li key={a.id} className="flex flex-col justify-between gap-4 rounded-card bg-bone p-5 md:p-6">
               <div className="flex flex-col gap-3">
-                {a.isDefault ? <Chip tone="ink">Default</Chip> : null}
+                {a.isDefault ? <Chip tone="ink" className="self-start">Default</Chip> : null}
                 <p className="text-[14px] leading-relaxed text-body">
                   <span className="font-medium text-ink">{a.name}</span>
                   <br />
@@ -54,7 +54,7 @@ export default async function AddressesPage() {
           ))}
         </ul>
       ) : (
-        <div className="flex flex-col items-start gap-4 rounded-card bg-bone p-8">
+        <div className="flex flex-col items-start gap-4 rounded-card bg-bone p-6 md:p-8">
           <p className="text-[15px]">No saved addresses yet.</p>
           <p className="text-[13px] text-graphite">Save one for one-step checkout.</p>
         </div>

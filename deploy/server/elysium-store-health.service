@@ -1,0 +1,10 @@
+# Restarts the Elysium storefront if it stops answering. Started every minute by
+# elysium-store-health.timer; installed by deploy/server/setup.sh.
+[Unit]
+Description=Restart the Elysium storefront if it stops answering
+After=elysium-store.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/elysium-store/bin/health.sh
+TimeoutStartSec=90
