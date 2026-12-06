@@ -38,7 +38,7 @@ export default async function SettingsPage() {
         }}
       />
       <HeroSlidesEditor
-        slides={slides.map((h) => ({ id: h.id, eyebrow: h.eyebrow, title: h.title, body: h.body, ctaLabel: h.ctaLabel, ctaHref: h.ctaHref, image: h.image, active: h.active, dark: h.dark }))}
+        slides={slides.map((h) => ({ id: h.id, eyebrow: h.eyebrow, title: h.title, body: h.body, ctaLabel: h.ctaLabel, ctaHref: h.ctaHref, image: h.image, mobileImage: h.mobileImage, active: h.active }))}
       />
     </>
   );

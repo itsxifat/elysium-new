@@ -99,7 +99,7 @@ export function ReturnForm({ orderId, items, closes }: { orderId: string; items:
         <span className="text-[13px]">
           Estimated refund <span className="tabular font-medium">{formatMoney(refund)}</span>
         </span>
-        <div className="flex gap-2">
+        <div className="flex gap-2 max-md:w-full max-md:[&>button]:flex-1">
           <button type="button" onClick={() => setOpen(false)} className="btn btn-quiet">
             Cancel
           </button>

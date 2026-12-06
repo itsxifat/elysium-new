@@ -50,8 +50,9 @@ export function SizeGuide({ category }: { category: string }) {
       <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-8 items-center text-[13px] underline decoration-1 underline-offset-4">
         Size guide
       </button>
-      <dialog ref={ref} className="modal m-auto" aria-labelledby="size-guide-title" onClose={() => setOpen(false)} onClick={(e) => e.target === ref.current && setOpen(false)}>
-        <div className="flex items-center justify-between border-b border-hairline px-6 py-4">
+      {/* A centred window on wide screens; on phones a sheet that rises from the bottom, in reach of the thumb. */}
+      <dialog ref={ref} className="modal sheet md:m-auto" aria-labelledby="size-guide-title" onClose={() => setOpen(false)} onClick={(e) => e.target === ref.current && setOpen(false)}>
+        <div className="flex items-center justify-between border-b border-hairline px-6 py-4 max-md:px-5 max-md:py-2.5">
           <h2 id="size-guide-title" className="text-[18px]">
             Size guide
           </h2>
@@ -59,7 +60,7 @@ export function SizeGuide({ category }: { category: string }) {
             <CloseIcon />
           </button>
         </div>
-        <div className="flex flex-col gap-6 p-6">
+        <div className="flex flex-col gap-6 overflow-y-auto overscroll-contain p-6 max-md:gap-5 max-md:p-5">
           <div className="flex items-center justify-between gap-4">
             <p className="text-[13px] text-graphite">Body measurements. If you’re between sizes, size up for a relaxed fit.</p>
             <div role="group" aria-label="Units" className="flex shrink-0">

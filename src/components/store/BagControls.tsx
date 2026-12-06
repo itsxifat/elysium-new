@@ -1,9 +1,11 @@
 'use client';
 
-import { useActionState, useTransition } from 'react';
+import Link from 'next/link';
+import { useActionState, useEffect, useState, useTransition } from 'react';
 import { applyDiscount, removeDiscount, removeLine, setLineQuantity, toggleSaved, type DiscountState } from '@/actions/cart';
 import { MinusIcon, PlusIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
+import { onScrollFrame } from './scroll';
 import { refreshSession } from './session';
 
 export function LineControls({ id, name, quantity, max, saved }: { id: string; name: string; quantity: number; max: number; saved: boolean }) {
@@ -15,7 +17,7 @@ export function LineControls({ id, name, quantity, max, saved }: { id: string; n
     });
 
   return (
-    <div className={cn('flex flex-wrap items-center justify-between gap-x-6 gap-y-3', pending && 'opacity-60')} aria-busy={pending}>
+    <div className={cn('flex flex-wrap items-center justify-between gap-x-4 gap-y-3 md:gap-x-6', pending && 'opacity-60')} aria-busy={pending}>
       {!saved ? (
         <div role="group" aria-label={`Quantity for ${name}`} className="flex items-center overflow-hidden rounded-full border border-line">
           <button
@@ -43,7 +45,7 @@ export function LineControls({ id, name, quantity, max, saved }: { id: string; n
       ) : (
         <span />
       )}
-      <div className="flex gap-6 text-[12px]">
+      <div className="flex gap-4 text-[12px] md:gap-6">
         <button type="button" disabled={pending} onClick={() => run(() => toggleSaved(id))} className="min-h-11 underline underline-offset-4">
           {saved ? 'Move to bag' : 'Save for later'}
         </button>
@@ -99,5 +101,36 @@ export function PromoForm({ applied }: { applied: { code: string; label: string;
         {state.message ?? applied?.error ?? ''}
       </p>
     </form>
+  );
+}
+
+/**
+ * Phones: the total and the way to checkout wait at the bottom of the screen while you look over
+ * the bag, and step aside once the order summary's own checkout button scrolls into view.
+ */
+export function StickyCheckout({ total, label, target }: { total: string; label: string; target: string }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const el = document.getElementById(target);
+    if (!el) return;
+    return onScrollFrame(() => setShow(el.getBoundingClientRect().top > window.innerHeight));
+  }, [target]);
+  return (
+    <div
+      aria-hidden={!show}
+      inert={!show}
+      className={cn(
+        'fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 bg-paper/95 px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-6px_24px_rgb(17_17_17/0.07)] backdrop-blur-md transition-transform duration-200 md:hidden',
+        show ? 'translate-y-0' : 'translate-y-full',
+      )}
+    >
+      <div className="min-w-0 flex-1">
+        <p className="text-[12px] text-graphite">{label}</p>
+        <p className="tabular text-[17px] font-medium tracking-[-0.01em]">{total}</p>
+      </div>
+      <Link href="/checkout" className="btn btn-primary px-7">
+        Checkout
+      </Link>
+    </div>
   );
 }

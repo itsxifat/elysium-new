@@ -66,6 +66,18 @@ export const HeartIcon = ({ filled, ...p }: P & { filled?: boolean }) => (
     <path d="M9 15.5S2 11.3 2 6.6A3.6 3.6 0 0 1 9 5a3.6 3.6 0 0 1 7 1.6c0 4.7-7 8.9-7 8.9z" />
   </Svg>
 );
+export const BagIcon = (p: P) => (
+  <Svg viewBox="0 0 20 20" size={20} {...p}>
+    <path d="M4.5 6.5h11l-.9 10.2a1 1 0 0 1-1 .9H6.4a1 1 0 0 1-1-.9z" />
+    <path d="M7.2 8.5V5.8a2.8 2.8 0 0 1 5.6 0v2.7" />
+  </Svg>
+);
+export const UserIcon = (p: P) => (
+  <Svg viewBox="0 0 20 20" size={20} {...p}>
+    <circle cx="10" cy="6.8" r="3.3" />
+    <path d="M3.5 17.5c.8-3.3 3.4-5.2 6.5-5.2s5.7 1.9 6.5 5.2" />
+  </Svg>
+);
 export const PlusIcon = (p: P) => (
   <Svg viewBox="0 0 16 16" size={14} {...p}>
     <path d="M8 2v12M2 8h12" />

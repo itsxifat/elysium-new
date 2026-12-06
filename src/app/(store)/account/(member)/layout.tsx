@@ -15,19 +15,19 @@ export default async function MemberLayout({ children }: { children: React.React
     db.user.findUnique({ where: { id: user.id }, select: { createdAt: true } }),
   ]);
   return (
-    <div className="px-gutter pt-14 pb-[clamp(80px,8.9vw,128px)]">
-      <div className="mb-12 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-          <p className="text-[clamp(32px,2.8vw,40px)] leading-none font-medium tracking-[-0.03em]">Hello, {user.name.split(' ')[0]}</p>
+    <div className="px-gutter pt-6 pb-16 md:pt-14 md:pb-[clamp(80px,8.9vw,128px)]">
+      <div className="mb-5 flex items-baseline justify-between gap-x-6 gap-y-3 max-md:items-start md:mb-12 md:flex-wrap">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-2 max-md:flex-col max-md:gap-y-1.5">
+          <p className="text-[clamp(28px,2.8vw,40px)] leading-none font-medium tracking-[-0.03em]">Hello, {user.name.split(' ')[0]}</p>
           {row ? <span className="text-[13px] text-graphite">Member since {since.format(row.createdAt)}</span> : null}
         </div>
         <form action={logout}>
-          <button type="submit" className="min-h-11 text-[13px] underline underline-offset-4">
+          <button type="submit" className="min-h-11 text-[13px] underline underline-offset-4 max-md:-mt-2.5 max-md:whitespace-nowrap">
             Sign out
           </button>
         </form>
       </div>
-      <div className="flex flex-wrap items-start gap-x-20 gap-y-10">
+      <div className="flex flex-wrap items-start gap-x-20 gap-y-6 md:gap-y-10">
         <AccountNav saved={saved} isAdmin={user.role === 'admin'} />
         <div className="min-w-0 flex-[999_1_560px]">{children}</div>
       </div>

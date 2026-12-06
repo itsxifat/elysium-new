@@ -89,7 +89,7 @@ PORTRAIT = [896, 1152]
 WIDE = [1344, 768]
 
 BANNERS = [
-    ("hero", WIDE, "luxury fashion campaign photo, a Bangladeshi woman in a long ivory linen kurta standing on the right of the frame in a sunlit minimalist courtyard, pale concrete walls, palm leaf shadows, calm muted palette, 35mm film"),
+    ("hero", WIDE, "luxury fashion campaign photo, a Bangladeshi woman in a long ivory linen kurta standing on the right of the frame in a sunlit minimalist courtyard, pale concrete walls, palm leaf shadows, plain light wall along the top, calm muted palette, 35mm film"),
     ("lookbook", WIDE, "editorial fashion photo, a Bangladeshi man in a black linen panjabi walking past a red-brick wall with large circular openings, on the right of the frame, warm late afternoon light, deep shadows, muted tones, film grain"),
     ("women", PORTRAIT, "fashion editorial portrait of a Bangladeshi woman in an ivory linen kurta and wide trousers, three-quarter length, looking away from the camera, plain warm-grey studio backdrop, soft light, minimal luxury"),
     ("men", PORTRAIT, "fashion editorial portrait of a Bangladeshi man in a charcoal wool blazer over a black panjabi, three-quarter length, looking away from the camera, dark charcoal studio backdrop, soft directional light, minimal luxury"),
@@ -102,9 +102,9 @@ BANNERS = [
     ("the-festive-edit", PORTRAIT, "fashion photo of a Bangladeshi man in an ivory linen panjabi in a courtyard at dusk with warm string lights behind him, warm glow, elegant festive evening, soft bokeh"),
     ("the-festive-edit-wide", WIDE, "wide fashion photo, a Bangladeshi woman in a black silk kurta and a man in an ivory panjabi in a lantern-lit courtyard at dusk, warm glow, festive evening, soft bokeh, elegant and minimal"),
     # Hero slider: model in the right third, the left half quiet for the text panel.
-    ("hero-winter", WIDE, "luxury fashion campaign photo, a Bangladeshi man in a charcoal wool blazer and oatmeal cashmere shawl on a misty Dhaka rooftop in winter, on the right of the frame, soft fog, muted grey tones, 35mm film"),
-    ("hero-festive", WIDE, "luxury fashion campaign photo, a Bangladeshi woman in a long black silk kurta in a lantern-lit courtyard at dusk, on the right of the frame, warm glow, soft bokeh, 35mm film"),
-    ("hero-essentials", WIDE, "luxury fashion campaign photo, a Bangladeshi man in a crisp white cotton shirt and black trousers against a sunlit pale concrete wall, on the right of the frame, sharp window shadow, minimal, 35mm film"),
+    ("hero-winter", WIDE, "luxury fashion campaign photo, a Bangladeshi man in a charcoal wool blazer and oatmeal cashmere shawl on a misty Dhaka rooftop in winter, on the right of the frame, plain pale fog along the top and the left, muted grey tones, 35mm film"),
+    ("hero-festive", WIDE, "luxury fashion campaign photo, a Bangladeshi woman in a stone silk-blend kurta and a man in an ivory linen panjabi in a bright lime-washed Dhaka house with marigold garlands, on the right of the frame, warm daylight, light airy palette, 35mm film"),
+    ("hero-essentials", WIDE, "luxury fashion campaign photo, a Bangladeshi man in a crisp white cotton shirt and black trousers sitting on pale concrete steps against a plain light concrete wall, on the right of the frame, light and plain along the top, minimal, 35mm film"),
 ]
 
 

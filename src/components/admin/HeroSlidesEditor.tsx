@@ -15,13 +15,13 @@ export type AdminHeroSlide = {
   ctaLabel: string;
   ctaHref: string;
   image: string;
+  mobileImage: string;
   active: boolean;
-  dark: boolean;
 };
 
 const MAX_SLIDES = 8; // keep in step with src/actions/admin-hero.ts
 
-const BLANK: AdminHeroSlide = { id: '', eyebrow: '', title: '', body: '', ctaLabel: 'Shop now', ctaHref: '/collections', image: '', active: true, dark: false };
+const BLANK: AdminHeroSlide = { id: '', eyebrow: '', title: '', body: '', ctaLabel: 'Shop now', ctaHref: '/collections', image: '', mobileImage: '', active: true };
 
 /** Settings ▸ Hero slides: the slideshow at the top of the home page. */
 export function HeroSlidesEditor({ slides }: { slides: AdminHeroSlide[] }) {
@@ -141,18 +141,27 @@ function SlideForm({ slide, position, total, onClose }: { slide: AdminHeroSlide;
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="flex flex-col gap-4">
-          <div aria-hidden="true" className="relative flex aspect-[16/9] items-end overflow-hidden rounded-control bg-[radial-gradient(120%_90%_at_62%_30%,#F0EEEA_0%,#DAD6CF_100%)]">
-            {image ? <Image src={image} alt="" fill sizes="(max-width: 1024px) 100vw, 420px" className="object-cover object-[70%_center]" /> : null}
-            <span className="relative m-3 rounded-[10px] bg-ink px-3 py-2 text-[13px] leading-none tracking-[-0.02em] text-paper">{title || 'Title'}</span>
+          <div aria-hidden="true" className="relative flex aspect-[16/9] items-center overflow-hidden rounded-control bg-[radial-gradient(120%_90%_at_62%_30%,#F0EEEA_0%,#DAD6CF_100%)]">
+            {image ? <Image src={image} alt="" fill sizes="(max-width: 1024px) 100vw, 420px" className="object-cover object-[70%_top]" /> : null}
+            <span className="relative ml-4 max-w-[50%] text-[18px] leading-none tracking-[-0.03em] text-ink">{title || 'Title'}</span>
           </div>
-          <ImageField name="image" label="Image" value={slide.image} ratio="16/9" help="Wide, at least 1600 px, with the model on the right: the text panel covers the bottom left." error={e.image} onChange={setImage} />
-          <label className="flex items-center justify-between gap-4">
-            <span className="flex flex-col gap-0.5">
-              <span className="text-[13px] font-medium">Dark image</span>
-              <span className="text-[12px] text-graphite">Turns the menu and logo white over this slide, so they stay readable.</span>
-            </span>
-            <input type="checkbox" role="switch" name="dark" defaultChecked={slide.dark} className="switch" />
-          </label>
+          <ImageField
+            name="image"
+            label="Image"
+            value={slide.image}
+            ratio="16/9"
+            help="Wide, at least 1600 px, and light: the black menu sits over the top and the words over the left half, in black, so keep both calm and pale. Model on the right."
+            error={e.image}
+            onChange={setImage}
+          />
+          <ImageField
+            name="mobileImage"
+            label="Phone image (optional)"
+            value={slide.mobileImage}
+            ratio="2/3"
+            help="Tall, 2:3, at least 1000 px wide. It fills the phone screen with the words in black over the bottom, so keep the lower third and the top plain and pale, and the model in the middle. Without one, phones show the wide image above the words."
+            error={e.mobileImage}
+          />
         </div>
 
         <div className="grid grid-cols-1 content-start gap-4 sm:grid-cols-2">

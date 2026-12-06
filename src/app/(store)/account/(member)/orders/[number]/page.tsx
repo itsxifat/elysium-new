@@ -6,6 +6,7 @@ import { ReturnForm } from '@/components/store/ReturnForm';
 import { Chip, ProductImage } from '@/components/ui';
 import { requireUser } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { orderItemImages } from '@/lib/order-images';
 import { formatMoney } from '@/lib/money';
 import { RETURN_STATUS } from '@/lib/order-status';
 import { SHIPPING_METHODS } from '@/lib/pricing';
@@ -27,7 +28,7 @@ export default async function OrderDetailPage({ params }: Props) {
     include: { items: true, returns: { orderBy: { createdAt: 'desc' } } },
   });
   if (!order) notFound();
-  const settings = await getSettings();
+  const [settings, images] = await Promise.all([getSettings(), orderItemImages(order.items)]);
 
   const eta = formatWindow(deliveryWindow(order.shippingMethod, order.deliveryZone, order.createdAt));
   const closesAt = order.deliveredAt ? addDays(order.deliveredAt, settings.returnWindowDays) : null;
@@ -43,8 +44,8 @@ export default async function OrderDetailPage({ params }: Props) {
   const nameOf = new Map(order.items.map((i) => [i.id, i.name]));
 
   return (
-    <div className="flex flex-col gap-12">
-      <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-9 md:gap-12">
+      <div className="flex flex-col gap-3 md:gap-4">
         <Link href="/account/orders" className="link-u inline-flex min-h-8 items-center gap-2.5 self-start text-[13px] font-medium">
           <ArrowLeft />
           All orders
@@ -55,7 +56,7 @@ export default async function OrderDetailPage({ params }: Props) {
         </div>
       </div>
 
-      <section aria-label="Order progress" className="rounded-card bg-bone p-6">
+      <section aria-label="Order progress" className="rounded-card bg-bone p-5 md:p-6">
         <OrderProgress
           status={order.status}
           createdAt={order.createdAt}
@@ -72,9 +73,9 @@ export default async function OrderDetailPage({ params }: Props) {
         </h2>
         <ul className="border-t border-hairline">
           {order.items.map((it) => (
-            <li key={it.id} className="flex gap-5 border-b border-hairline py-5">
-              <ProductImage src={null} alt="" tone={it.colourHex} sizes="72px" className="aspect-[3/4] w-[72px] shrink-0 rounded-xl" />
-              <div className="flex flex-1 flex-wrap items-start justify-between gap-4">
+            <li key={it.id} className="flex gap-4 border-b border-hairline py-5 md:gap-5">
+              <ProductImage src={images.get(it.id) ?? null} alt="" tone={it.colourHex} sizes="72px" className="aspect-[3/4] w-[72px] shrink-0 rounded-xl" />
+              <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-4 gap-y-2">
                 <div className="flex flex-col gap-1 text-[13px]">
                   {it.productSlug ? (
                     <Link href={`/products/${it.productSlug}`} className="link-u text-[14px] font-medium">
@@ -88,7 +89,7 @@ export default async function OrderDetailPage({ params }: Props) {
                   </span>
                   {inReturn.get(it.id) ? <span className="text-graphite">{inReturn.get(it.id)} in a return</span> : null}
                 </div>
-                <div className="flex flex-col items-end gap-2">
+                <div className="flex flex-col items-end gap-2 max-sm:w-full max-sm:flex-row-reverse max-sm:items-center max-sm:justify-between">
                   <span className="tabular text-[14px]">{formatMoney(it.price * it.quantity)}</span>
                   {order.status === 'delivered' && it.productSlug ? (
                     <Link href={`/products/${it.productSlug}/review`} className="text-[12px] underline underline-offset-4">

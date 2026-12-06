@@ -2,12 +2,15 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import {
   AnalyticsIcon,
+  CloseIcon,
   CustomersIcon,
   DashboardIcon,
   DiscountIcon,
   InventoryIcon,
+  MenuIcon,
   OrdersIcon,
   ProductsIcon,
   PurchaseIcon,
@@ -24,6 +27,10 @@ type Badges = { orders: number; reviews: number; lowStock: number; tasks: number
 
 export function AdminNav({ badges, user }: { badges: Badges; user: { name: string; email: string } }) {
   const pathname = usePathname();
+  // Phones: the sections fold away behind a Menu button, so every page starts with its own content.
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [pathname]);
+  const waiting = badges.orders + badges.reviews + badges.tasks;
   const groups = [
     {
       label: '',
@@ -60,14 +67,39 @@ export function AdminNav({ badges, user }: { badges: Badges; user: { name: strin
   ];
 
   return (
-    <nav aria-label="Admin" className="flex min-h-full flex-col gap-6 px-3 py-5 text-paper">
-      <Link href="/admin" className="flex min-h-11 items-center gap-3 px-2.5">
-        <Mark tone="white" size={28} />
-        <span className="flex flex-col gap-0.5">
-          <span className="text-[14px] font-semibold tracking-[-0.01em]">Elysium</span>
-          <span className="text-[11px] text-ash">Admin</span>
-        </span>
-      </Link>
+    <nav aria-label="Admin" className="flex min-h-full flex-col gap-6 px-3 py-5 text-paper max-md:gap-0 max-md:py-0">
+      <div className="flex items-center justify-between max-md:h-14">
+        <Link href="/admin" className="flex min-h-11 items-center gap-3 px-2.5">
+          <Mark tone="white" size={28} />
+          <span className="flex flex-col gap-0.5">
+            <span className="text-[14px] font-semibold tracking-[-0.01em]">Elysium</span>
+            <span className="text-[11px] text-ash">Admin</span>
+          </span>
+        </Link>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="admin-sections"
+          onClick={() => setOpen((o) => !o)}
+          className="relative inline-flex h-11 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium hover:bg-[#1F1F1F] md:hidden"
+        >
+          {open ? <CloseIcon /> : <MenuIcon />}
+          {open ? 'Close' : 'Menu'}
+          {!open && waiting ? (
+            <span className="tabular min-w-[20px] rounded-full bg-paper px-1.5 py-[3px] text-center text-[11px] leading-none font-semibold text-ink">
+              {waiting}
+              <span className="sr-only"> need attention</span>
+            </span>
+          ) : null}
+        </button>
+      </div>
+      <div
+        id="admin-sections"
+        className={cn(
+          'flex flex-1 flex-col gap-6 max-md:max-h-[calc(100dvh-56px)] max-md:overflow-y-auto max-md:overscroll-contain max-md:pt-2 max-md:pb-5',
+          !open && 'max-md:hidden',
+        )}
+      >
       {groups.map((g) => (
         <div key={g.label || 'main'} className="flex flex-col gap-0.5">
           {g.label ? <span className="px-2.5 pb-1.5 text-[11px] text-[#8C8C8C]">{g.label}</span> : null}
@@ -117,6 +149,7 @@ export function AdminNav({ badges, user }: { badges: Badges; user: { name: strin
             <span className="truncate text-[11px] text-ash">{user.email}</span>
           </span>
         </div>
+      </div>
       </div>
     </nav>
   );

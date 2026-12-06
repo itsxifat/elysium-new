@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { LineControls, PromoForm } from '@/components/store/BagControls';
+import { LineControls, PromoForm, StickyCheckout } from '@/components/store/BagControls';
 import { ProductCard } from '@/components/store/ProductCard';
 import { ProductImage } from '@/components/ui';
 import { loadBag, type BagLine } from '@/lib/cart';
@@ -26,16 +26,16 @@ export default async function BagPage() {
 
   return (
     <>
-      <div className="px-gutter pt-14 pb-[clamp(64px,6.7vw,96px)]">
-        <div className="mb-10 flex items-baseline gap-3.5">
+      <div className="px-gutter pt-6 pb-16 md:pt-14 md:pb-[clamp(64px,6.7vw,96px)]">
+        <div className="mb-5 flex items-baseline gap-3.5 md:mb-10">
           <h1 className="text-[clamp(32px,2.8vw,40px)] leading-none tracking-[-0.03em]">Bag</h1>
           <span className="text-[14px] text-graphite">{bag.count ? plural(bag.count, 'item') : ''}</span>
         </div>
 
-        <div className="flex flex-wrap items-start gap-x-20 gap-y-12">
+        <div className="flex flex-wrap items-start gap-x-20 gap-y-8 md:gap-y-12">
           <section aria-label="Items in your bag" className="min-w-0 flex-[2_1_560px] border-t border-hairline">
             {bag.lines.length === 0 ? (
-              <div className="flex flex-col items-start gap-5 py-14">
+              <div className="flex flex-col items-start gap-5 py-10 md:py-14">
                 <p className="text-[20px] font-medium tracking-[-0.015em]">Your bag is empty.</p>
                 <p className="text-[14px] text-graphite">Pieces you add will be kept here for 30 days.</p>
                 <Link href="/shop/new" className="btn btn-primary h-12 px-7">
@@ -47,8 +47,8 @@ export default async function BagPage() {
             )}
 
             {bag.saved.length ? (
-              <div className="mt-14">
-                <h2 className="mb-2 text-[18px] tracking-[-0.015em]">Saved for later ({bag.saved.length})</h2>
+              <div className="mt-10 md:mt-14">
+                <h2 className="mb-2 text-[17px] tracking-[-0.015em] md:text-[18px]">Saved for later ({bag.saved.length})</h2>
                 <div className="border-t border-hairline">
                   {bag.saved.map((l) => (
                     <Line key={l.id} line={l} />
@@ -61,7 +61,7 @@ export default async function BagPage() {
           {bag.lines.length ? (
             <aside
               aria-labelledby="summary-title"
-              className="flex max-w-[440px] flex-[1_1_340px] flex-col gap-5 rounded-card bg-bone p-8 md:sticky md:top-[calc(var(--header-h,64px)+24px)]"
+              className="flex max-w-[440px] flex-[1_1_340px] flex-col gap-5 rounded-card bg-bone p-5 md:sticky md:top-[calc(var(--header-h,64px)+24px)] md:p-8"
             >
               <h2 id="summary-title" className="text-[15px] tracking-normal">
                 Order summary
@@ -118,7 +118,7 @@ export default async function BagPage() {
                   Continue to checkout
                 </span>
               ) : (
-                <Link href="/checkout" className="btn btn-primary btn-lg tracking-[0.01em]">
+                <Link id="bag-checkout" href="/checkout" className="btn btn-primary btn-lg tracking-[0.01em]">
                   Continue to checkout
                 </Link>
               )}
@@ -139,16 +139,20 @@ export default async function BagPage() {
         </div>
       </div>
 
+      {bag.lines.length && !blocked ? (
+        <StickyCheckout target="bag-checkout" label={freeDelivery ? 'Total' : 'Total before delivery'} total={formatMoney(merchandise)} />
+      ) : null}
+
       {suggestions.length ? (
-        <section aria-labelledby="also-like" className="px-gutter pb-[clamp(80px,8.9vw,128px)]">
-          <div className="mb-10 border-t border-hairline pt-[clamp(64px,6.7vw,96px)]">
-            <h2 id="also-like" className="text-[28px] leading-[1.1] tracking-[-0.02em]">
+        <section aria-labelledby="also-like" className="px-gutter pb-16 md:pb-[clamp(80px,8.9vw,128px)]">
+          <div className="mb-5 border-t border-hairline pt-12 md:mb-10 md:pt-[clamp(64px,6.7vw,96px)]">
+            <h2 id="also-like" className="text-[22px] leading-[1.1] tracking-[-0.02em] md:text-[28px]">
               You may also like
             </h2>
           </div>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-12 lg:grid-cols-4">
+          <ul className="rail md:grid md:grid-cols-2 md:gap-x-4 md:gap-y-12 lg:grid-cols-4">
             {suggestions.map((p) => (
-              <li key={p.id}>
+              <li key={p.id} className="w-[42vw] md:w-auto">
                 <ProductCard product={p} sizes="(max-width: 1024px) 50vw, 25vw" />
               </li>
             ))}
@@ -163,14 +167,14 @@ function Line({ line }: { line: BagLine }) {
   const unavailable = !line.available || line.stock <= 0;
   const qty = Math.min(line.quantity, Math.max(line.stock, 0)) || line.quantity;
   return (
-    <article className="flex gap-[clamp(16px,2vw,28px)] border-b border-hairline py-7">
-      <Link href={`/products/${line.slug}`} aria-label={line.name} className="block w-[clamp(96px,9vw,128px)] shrink-0">
+    <article className="flex gap-[clamp(16px,2vw,28px)] border-b border-hairline py-5 md:py-7">
+      <Link href={`/products/${line.slug}`} aria-label={line.name} className="block w-[clamp(92px,9vw,128px)] shrink-0">
         <ProductImage src={line.image} alt={line.imageAlt} tone={line.colourHex} sizes="128px" className="aspect-[3/4]" />
       </Link>
-      <div className="flex min-w-0 flex-1 flex-col justify-between gap-4">
-        <div className="flex justify-between gap-6">
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 md:gap-4">
+        <div className="flex justify-between gap-3 md:gap-6">
           <div className="flex flex-col gap-1.5 text-[13px]">
-            <Link href={`/products/${line.slug}`} className="link-u text-[15px] font-medium">
+            <Link href={`/products/${line.slug}`} className="link-u text-[14px] font-medium md:text-[15px]">
               {line.name}
             </Link>
             <span className="text-graphite">
@@ -189,7 +193,7 @@ function Line({ line }: { line: BagLine }) {
               <span className="text-[12px] text-attention">Quantity reduced to {line.stock}: that’s all we have.</span>
             ) : null}
           </div>
-          {!line.saved ? <span className="tabular text-[15px]">{formatMoney(line.price * qty)}</span> : null}
+          {!line.saved ? <span className="tabular shrink-0 text-[14px] md:text-[15px]">{formatMoney(line.price * qty)}</span> : null}
         </div>
         <LineControls id={line.id} name={line.name} quantity={qty} max={Math.min(10, Math.max(1, line.stock))} saved={line.saved} />
       </div>

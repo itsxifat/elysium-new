@@ -37,6 +37,7 @@ export const viewport: Viewport = {
   themeColor: '#FFFFFF',
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover', // lets bottom bars pad for the phone's home indicator (env(safe-area-inset-bottom))
 };
 
 const organization = {

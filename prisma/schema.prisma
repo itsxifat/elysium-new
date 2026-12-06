@@ -526,7 +526,8 @@ model HeroSlide {
   ctaLabel  String
   ctaHref   String
   image     String   @default("")
-  dark      Boolean  @default(false) // dark at the top: the see-through header turns white over it
+  mobileImage String @default("") // tall (2:3) version for phones; empty uses the wide one
+  dark      Boolean  @default(false) // unused: slides are always light, so the header stays black. Kept so `db push` loses no data
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

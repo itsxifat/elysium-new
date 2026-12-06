@@ -21,8 +21,8 @@ const slideSchema = z.object({
   ctaLabel: z.string().trim().min(1, { error: 'Enter the button text' }).max(32),
   ctaHref: z.string().trim().regex(/^\/[a-z0-9\-/]*$/, { error: 'Use a store path like /collections/the-winter-edit' }),
   image: imagePathSchema,
+  mobileImage: imagePathSchema,
   active: z.boolean(),
-  dark: z.boolean(),
 });
 
 function changed() {
@@ -40,8 +40,8 @@ export async function saveHeroSlide(_prev: FormState, formData: FormData): Promi
     ctaLabel: str('ctaLabel'),
     ctaHref: str('ctaHref'),
     image: str('image'),
+    mobileImage: str('mobileImage'),
     active: formData.get('active') === 'on',
-    dark: formData.get('dark') === 'on',
   });
   if (!parsed.success) {
     const errors: Record<string, string> = {};

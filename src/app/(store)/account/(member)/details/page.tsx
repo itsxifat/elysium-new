@@ -6,7 +6,7 @@ export const metadata = { title: 'Details & preferences' };
 export default async function DetailsPage() {
   const user = await requireUser('/account/details');
   return (
-    <div className="flex flex-col gap-14">
+    <div className="flex flex-col gap-10 md:gap-14">
       <section aria-labelledby="details-title" className="flex flex-col gap-6">
         <h1 id="details-title" className="text-[22px] tracking-[-0.02em]">
           Details &amp; preferences

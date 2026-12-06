@@ -3,10 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { HeartIcon, MenuIcon, SearchIcon } from '@/components/icons';
+import { BagIcon, HeartIcon, MenuIcon, SearchIcon } from '@/components/icons';
 import { Logo } from '@/components/ui';
 import { cn } from '@/lib/utils';
-import { HERO_TONE_EVENT } from './hero-tone';
 import { MobileMenu } from './MobileMenu';
 import { SearchPanel } from './SearchPanel';
 import { refreshSession, useSession } from './session';
@@ -25,16 +24,7 @@ export function SiteHeader({ announcement = '' }: { announcement?: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [heroDark, setHeroDark] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
-
-  // The home page slider says whether the slide behind the see-through header is dark.
-  useEffect(() => {
-    setHeroDark(document.documentElement.dataset.heroTone === 'dark');
-    const onTone = (e: Event) => setHeroDark((e as CustomEvent<string>).detail === 'dark');
-    window.addEventListener(HERO_TONE_EVENT, onTone);
-    return () => window.removeEventListener(HERO_TONE_EVENT, onTone);
-  }, []);
 
   // Publish the header's height so sticky toolbars can sit directly beneath it.
   useEffect(() => {
@@ -77,7 +67,6 @@ export function SiteHeader({ announcement = '' }: { announcement?: string }) {
   }, []);
 
   const transparent = overlay && !scrolled && !searchOpen;
-  const inverted = transparent && heroDark; // over a dark hero slide: white text and logo
   const bag = session?.bag ?? 0;
   const saved = session?.wishlist.length ?? 0;
   const isCurrent = (href: string) => pathname === href || (href !== '/' && pathname.startsWith(href + '/'));
@@ -87,17 +76,14 @@ export function SiteHeader({ announcement = '' }: { announcement?: string }) {
       <header
         ref={headerRef}
         className={cn(
-          'z-40 transition-[background-color,box-shadow,color] duration-200',
+          'z-40 transition-[background-color,box-shadow] duration-200',
           overlay ? 'fixed inset-x-0 top-0' : 'sticky top-0',
           transparent ? 'bg-transparent' : 'bg-paper',
-          inverted && 'text-paper',
           !transparent && (scrolled || searchOpen) && 'shadow-[0_1px_0_rgb(17_17_17/0.04),0_10px_28px_-14px_rgb(17_17_17/0.16)]',
         )}
       >
-        {announcement ? (
-          <p className="px-gutter flex min-h-9 items-center justify-center bg-ink py-2 text-center text-[12px] text-paper">{announcement}</p>
-        ) : null}
-        <div className="px-gutter grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-6">
+        {announcement ? <Announcement text={announcement} /> : null}
+        <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 md:px-gutter md:h-16 md:gap-6">
           <nav aria-label="Primary" className="flex items-center gap-7 text-[13px] font-medium">
             {NAV.map((n) => (
               <Link
@@ -109,31 +95,24 @@ export function SiteHeader({ announcement = '' }: { announcement?: string }) {
                 {n.label}
               </Link>
             ))}
-            <button
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              aria-label="Open menu"
-              aria-expanded={menuOpen}
-              className="-ml-1 flex h-11 items-center gap-2.5 px-1 md:hidden"
-            >
+            <button type="button" onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen} className="icon-btn md:hidden">
               <MenuIcon />
-              <span>Menu</span>
             </button>
           </nav>
 
           <Link href="/" aria-label="Elysium home" className="block leading-none">
-            <Logo priority tone={inverted ? 'white' : 'black'} />
+            <Logo priority className="max-md:h-[19px]" />
           </Link>
 
-          <div className="flex items-center justify-end gap-1 text-[13px] font-medium md:gap-6">
+          <div className="flex items-center justify-end text-[13px] font-medium md:gap-6">
             <button
               type="button"
               onClick={() => setSearchOpen((v) => !v)}
               aria-expanded={searchOpen}
               aria-controls="site-search"
-              className="link-u inline-flex h-11 items-center gap-2 px-2 md:px-0"
+              className="icon-btn link-u md:inline-flex md:h-11 md:w-auto md:items-center md:gap-2 md:rounded-none md:hover:bg-transparent"
             >
-              <SearchIcon size={15} />
+              <SearchIcon size={17} className="md:size-[15px]" />
               <span className="hidden md:inline">Search</span>
               <span className="sr-only md:hidden">Search</span>
             </button>
@@ -149,12 +128,19 @@ export function SiteHeader({ announcement = '' }: { announcement?: string }) {
             </Link>
             <Link
               href="/bag"
-              className="link-u inline-flex h-11 items-center tabular pl-2 md:pl-0"
+              className="link-u relative inline-flex h-11 items-center tabular max-md:w-11 max-md:justify-center"
               aria-label={session ? `Bag, ${bag} ${bag === 1 ? 'item' : 'items'}` : 'Bag'}
             >
-              Bag
-              {/* The count stays blank until the session loads, so it never flashes a wrong 0. */}
-              <span className="inline-block min-w-[2.2ch] pl-1 text-left">{session ? `(${bag})` : ''}</span>
+              {/* Phones: a bag icon with a small count; wider screens: "Bag (2)". The count stays
+                  blank until the session loads, so it never flashes a wrong 0. */}
+              <BagIcon className="md:hidden" />
+              {bag > 0 ? (
+                <span className="absolute top-1.5 right-1 grid h-4 min-w-4 place-items-center rounded-full bg-ink px-1 text-[10px] leading-none text-paper md:hidden">
+                  {bag}
+                </span>
+              ) : null}
+              <span className="hidden md:inline">Bag</span>
+              <span className="hidden min-w-[2.2ch] pl-1 text-left md:inline-block">{session ? `(${bag})` : ''}</span>
             </Link>
           </div>
         </div>
@@ -162,5 +148,50 @@ export function SiteHeader({ announcement = '' }: { announcement?: string }) {
       </header>
       <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} signedIn={!!session?.user} saved={saved} />
     </>
+  );
+}
+
+/**
+ * The announcement bar. Wide screens show it whole; phones show one part at a time ("Free delivery
+ * ..." then "Cash on delivery ..."), splitting on " · ", so it stays on one quiet line.
+ * With reduced motion, phones show it whole and wrapped instead of cycling.
+ */
+function Announcement({ text }: { text: string }) {
+  const parts = text.split(/\s+·\s+/).filter(Boolean);
+  const [i, setI] = useState(0);
+  // Phones show one message at a time on one line: in turn, or only the first for people who ask
+  // for reduced motion. The whole text is always there for screen readers.
+  const [mode, setMode] = useState<'all' | 'cycle' | 'first'>('all');
+  useEffect(() => {
+    const phone = window.matchMedia('(max-width: 760px)');
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setMode(parts.length < 2 || !phone.matches ? 'all' : still.matches ? 'first' : 'cycle');
+    update();
+    phone.addEventListener('change', update);
+    still.addEventListener('change', update);
+    return () => {
+      phone.removeEventListener('change', update);
+      still.removeEventListener('change', update);
+    };
+  }, [parts.length]);
+  useEffect(() => {
+    if (mode !== 'cycle') return;
+    const t = window.setInterval(() => setI((n) => (n + 1) % parts.length), 4000);
+    return () => window.clearInterval(t);
+  }, [mode, parts.length]);
+
+  return (
+    <p className="px-gutter flex min-h-8 items-center justify-center bg-ink py-1.5 text-center text-[11.5px] text-paper md:min-h-9 md:py-2 md:text-[12px]">
+      {mode === 'all' ? (
+        text
+      ) : (
+        <>
+          <span key={mode === 'cycle' ? i : 0} className={cn('truncate', mode === 'cycle' && 'animate-[toast-in_0.4s_ease-out]')} aria-hidden="true">
+            {parts[mode === 'cycle' ? i : 0]}
+          </span>
+          <span className="sr-only">{text}</span>
+        </>
+      )}
+    </p>
   );
 }

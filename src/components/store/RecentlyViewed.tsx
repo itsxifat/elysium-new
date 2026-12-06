@@ -11,7 +11,8 @@ type Stored = Pick<CardProduct, 'id' | 'slug' | 'name' | 'price' | 'image'> & { 
 
 const SLUG = /^[a-z0-9-]{1,80}$/;
 const ID = /^[a-z0-9]{10,40}$/;
-const MEDIA = /^\/media\/[a-f0-9]{32}\.(jpg|png|webp)$/;
+// Uploaded media, or the catalogue's own product photos.
+const MEDIA = /^\/(media\/[a-f0-9]{32}|images\/products\/[a-z0-9-]{1,80}\/[a-z0-9-]{1,80})\.(jpg|jpeg|png|webp)$/;
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 /** Reads browser-local history defensively: it is user-controlled data. */
@@ -46,9 +47,9 @@ export function RecentlyViewed({ excludeId }: { excludeId?: string }) {
 
   if (items.length < 2) return null;
   return (
-    <section aria-labelledby="recently-viewed" className="px-gutter pb-[clamp(80px,8.9vw,128px)]">
-      <div className="mb-10 flex items-baseline justify-between gap-4">
-        <h2 id="recently-viewed" className="text-[28px] leading-tight tracking-[-0.02em]">
+    <section aria-labelledby="recently-viewed" className="px-gutter pb-16 md:pb-[clamp(80px,8.9vw,128px)]">
+      <div className="mb-5 flex items-baseline justify-between gap-4 md:mb-10">
+        <h2 id="recently-viewed" className="text-[22px] leading-tight tracking-[-0.02em] md:text-[28px]">
           Recently viewed
         </h2>
         <button
@@ -62,9 +63,9 @@ export function RecentlyViewed({ excludeId }: { excludeId?: string }) {
           Clear
         </button>
       </div>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-12 lg:grid-cols-4">
+      <ul className="rail md:grid md:grid-cols-2 md:gap-x-4 md:gap-y-12 lg:grid-cols-4">
         {items.map((p) => (
-          <li key={p.id}>
+          <li key={p.id} className="w-[42vw] md:w-auto">
             <ProductCardClient product={p} />
           </li>
         ))}
