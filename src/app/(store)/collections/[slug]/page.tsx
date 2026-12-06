@@ -86,7 +86,7 @@ export default async function CollectionPage({ params }: Props) {
  * Each is resized by Next, and a phone downloads only the portrait one.
  */
 function CoverPicture({ wide, tall }: { wide: string; tall: string }) {
-  const common = { alt: '', sizes: '100vw', quality: 75, loading: 'eager', fetchPriority: 'high' } as const;
+  const common = { alt: '', sizes: '100vw', quality: 90, loading: 'eager', fetchPriority: 'high' } as const;
   const big = getImageProps({ ...common, src: wide, width: 1536, height: 864 }).props;
   const { srcSet: phone, ...img } = getImageProps({ ...common, src: tall, width: 1024, height: 1280 }).props;
   return (
