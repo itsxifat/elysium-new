@@ -155,7 +155,7 @@ def product_chains() -> list[list[dict]]:
 
 
 BANNER_PROMPTS = {
-    "hero": "Luxury fashion campaign photograph. A Bangladeshi woman in a long ivory linen kurta with matching wide trousers stands in a sunlit minimalist courtyard with pale lime-plastered walls and soft palm-leaf shadows. She stands in the right third of the frame; the left half is calm, empty wall for headline text. Late morning light, muted warm palette, 35mm film look, photorealistic.",
+    "hero": "Luxury fashion campaign photograph. A Bangladeshi woman in a long ivory linen kurta with matching wide trousers stands in a sunlit minimalist courtyard with pale lime-plastered walls and soft palm-leaf shadows on the wall. She stands full length in the right third of the frame, with her head well down from the top: at least a quarter of the frame height of plain wall above her. The left half is calm, empty wall for headline text. The whole top fifth of the frame, edge to edge, is plain, light plastered wall, with no plants, leaves, branches or anything dark in it. The wall is warm sand-beige lime plaster, not green or yellow. Late morning light, muted warm neutral palette of sand, ivory and stone, 35mm film look, photorealistic.",
     "lookbook": "Editorial fashion photograph. A Bangladeshi man in a black linen panjabi and black trousers walks past an old red-brick wall with deep shadows, in the right third of the frame; the left side is quiet wall. Warm late-afternoon light, muted tones, fine film grain, photorealistic.",
     "women": "Fashion editorial photograph for a minimalist Bangladeshi clothing label. A Bangladeshi woman in her late twenties with dark hair wears an ivory linen kurta with matching wide trousers and walks slowly through a sunlit colonnade of pale lime-plastered arches, with soft palm-leaf shadows on the wall. Three-quarter length, looking away from the camera, centred, with a little space above her head. Warm late-morning light, muted ivory and sand palette, 35mm film look, photorealistic.",
     "men": "Fashion editorial photograph for a minimalist Bangladeshi clothing label. A Bangladeshi man in his early thirties with short dark hair wears a charcoal wool blazer over a black panjabi and stands against an old dark red-brick wall in deep evening shade. Three-quarter length, looking away from the camera, centred, with a little space above his head. Low, soft directional light, deep muted tones; the panjabi reads as true black, not grey. 35mm film look, photorealistic.",
@@ -169,10 +169,41 @@ BANNER_PROMPTS = {
     "the-festive-edit-wide": "Wide fashion photograph. A Bangladeshi woman in a black silk kurta and a Bangladeshi man in an ivory panjabi in a lantern-lit courtyard at dusk, warm glow, soft bokeh, elegant and minimal festive evening, photorealistic.",
     # Hero slider: model in the right third, and the left half quiet, because the text panel sits
     # bottom-left. No reference image: with the current hero attached, Codex copied its wall and pose.
-    "hero-winter": "Luxury fashion campaign photograph. A Bangladeshi man in his early thirties wears a charcoal wool blazer over a black panjabi, with an oatmeal cashmere shawl over one shoulder, on a quiet old Dhaka rooftop on a misty winter morning. He stands in the right third of the frame; the left half is soft fog, pale sky and a low plastered parapet, calm and empty for headline text. Soft diffused winter light, muted grey and oat palette, 35mm film look, photorealistic.",
-    "hero-festive": "Luxury fashion campaign photograph. A Bangladeshi woman in her late twenties wears a long black silk-blend kurta with wide black trousers and walks slowly through an old courtyard at dusk, past a carved wooden doorway, with a few warm brass lanterns glowing softly out of focus. She is seen full length in the right third of the frame; the left half is deep, softly lit shadow and plain old wall, calm and empty for headline text. Warm low lantern light; the black reads as true black, not grey. Elegant festive evening, 35mm film look, photorealistic.",
-    "hero-essentials": "Luxury fashion campaign photograph. A Bangladeshi man in his late twenties wears a crisp white cotton shirt with rolled sleeves and relaxed black trousers and sits on the steps of a pale grey concrete staircase in a modern Dhaka building, in clean, cool morning light. He is in the right third of the frame; the left half is plain grey concrete wall and steps, calm and empty for headline text. Cool, bright, minimal palette, 35mm film look, photorealistic.",
+    "hero-winter": "Luxury fashion campaign photograph. A Bangladeshi man in his early thirties wears a charcoal wool blazer over a black panjabi, with an oatmeal cashmere shawl over one shoulder, on a quiet old Dhaka rooftop on a misty winter morning. He stands full length in the right third of the frame, with his head well down from the top: at least a quarter of the frame height of pale fog above him. The left half is soft, even fog and pale sky from top to bottom, calm and empty for headline text; any parapet is very low, only in the bottom tenth of the frame. The whole top fifth, edge to edge, is plain pale fog with no trees, leaves or buildings. Soft diffused winter light, muted grey and oat palette, 35mm film look, photorealistic.",
+    # Light, daylight festive: the slider only uses light images, so the black menu and logo always
+    # read over the top of the frame. A couple, so it doesn't repeat the Collection 01 slide.
+    "hero-festive": "Luxury fashion campaign photograph for a festive collection. A Bangladeshi woman in her late twenties wears a long fluid stone-beige silk-blend kurta with a mandarin collar and matching trousers; beside her, a Bangladeshi man in his early thirties wears a knee-length ivory linen panjabi with a band collar and pyjama trousers. They stand close together, relaxed, seen full length in the right third of the frame, with their heads well down from the top: at least a quarter of the frame height of plain wall above them, in a bright old Dhaka house with white lime-washed walls, a tall arched doorway and a few fresh marigold and white jasmine garlands hanging at the far right edge. The left half of the frame is plain, softly sunlit pale wall, calm and empty for headline text. The top fifth of the frame is light and plain, with nothing dark in it. Bright, warm late-afternoon daylight, an airy light palette of ivory, stone and soft marigold; no deep shadows, no dark areas, not a night scene. Elegant festive day, 35mm film look, photorealistic.",
+    "hero-essentials": "Luxury fashion campaign photograph. A Bangladeshi man in his late twenties wears a crisp white cotton shirt with rolled sleeves and relaxed black trousers and sits on the steps of a pale grey concrete staircase against a plain, light concrete wall in a modern Dhaka building, in clean, soft morning light. He is in the right third of the frame, with clear space above his head; the left half is plain pale concrete wall and steps, calm and empty for headline text. The whole top fifth of the frame, edge to edge, is plain light concrete wall, with no windows, glass, railings, plants or anything dark in it. Cool, bright, minimal palette, 35mm film look, photorealistic.",
 }
+
+# Phone versions of the hero slides: tall, made from the wide one so the model, outfit and setting
+# match. The phone hero fills the screen and sets its words in black over the bottom of the photo,
+# so the figure sits in the middle and the lower part and the top stay plain and light.
+PHONE = (1024, 1536)  # 2:3
+PHONE_HERO = {
+    "hero": "hero-phone",
+    "hero-winter": "hero-winter-phone",
+    "hero-festive": "hero-festive-phone",
+    "hero-essentials": "hero-essentials-phone",
+}
+PHONE_PROMPT = (
+    "The attached image is a wide fashion campaign photograph. Make a tall portrait version of the same campaign "
+    "for phone screens: the same model or models, the same outfit, the same setting, light and palette. "
+    "Step the camera back: the figure is seen full length, centred, and fills only the middle of the frame, "
+    "from about a sixth of the way down to about two thirds of the way down. "
+    "The lower third of the frame is a calm, plain, light floor or ground (pale stone, plaster or concrete), "
+    "softly lit, with nothing dark, busy or patterned in it, for black headline text. "
+    "The top sixth is plain light wall, fog or sky, with nothing dark in it, for a black navigation bar. "
+    "35mm film look, photorealistic. No text, no logos, no watermark. Portrait orientation."
+)
+
+
+def phone_hero_jobs() -> list[dict]:
+    return [
+        {"id": f"banner-{phone}", "out": f"public/images/banners/{phone}.jpg", "size": PHONE, "ref_path": f"public/images/banners/{wide}.jpg", "prompt": PHONE_PROMPT}
+        for wide, phone in PHONE_HERO.items()
+    ]
+
 
 def banner_jobs() -> list[dict]:
     jobs = []
@@ -195,7 +226,8 @@ def codex_bin() -> str:
     found = shutil.which("codex")
     if found:
         return found
-    exts = sorted(Path.home().glob(".vscode/extensions/openai.chatgpt-*/bin/*/codex.exe"), key=lambda p: p.stat().st_mtime)
+    exts = [p for pat in ("codex.exe", "codex") for p in Path.home().glob(f".vscode/extensions/openai.chatgpt-*/bin/*/{pat}")]
+    exts.sort(key=lambda p: p.stat().st_mtime)
     if exts:
         return str(exts[-1])
     sys.exit("Codex CLI not found. Install it or set CODEX_BIN.")
@@ -232,11 +264,13 @@ def generate(job: dict, ref: Path | None, binary: str) -> Path:
         prompt = f"{RULES}\n\n{job['prompt']}"
         run = subprocess.run(cmd, input=prompt, text=True, encoding="utf-8", capture_output=True, timeout=900)
         reply = last.read_text(encoding="utf-8", errors="replace") if last.exists() else ""
-        m = re.search(r"[A-Za-z]:\\[^\r\n\"'`<>|*?]+?\.(?:png|jpe?g|webp)", reply)
-        if run.returncode != 0 or not m or not Path(m.group(0)).exists():
+        # A Windows path (C:\\...) or a macOS/Linux one (/Users/...); the first that exists.
+        found = [Path(m) for m in re.findall(r"(?:[A-Za-z]:\\|(?<![\w.~])/)[^\r\n\"'`<>|*?]+?\.(?:png|jpe?g|webp)", reply)]
+        png = next((f for f in found if f.exists()), None)
+        if run.returncode != 0 or png is None:
             tail = (run.stderr or run.stdout or reply).strip().splitlines()[-3:]
             raise RuntimeError(f"exit {run.returncode}: {' | '.join(tail)[:300]}")
-        return Path(m.group(0))
+        return png
 
 
 stop = threading.Event()  # set when Codex reports a usage or rate limit
@@ -280,7 +314,7 @@ def run_chain(chain: list[dict], todo: set[str], binary: str) -> list[str]:
 
 def main() -> None:
     args = sys.argv[1:]
-    chains = product_chains() + [[j] for j in banner_jobs()]
+    chains = product_chains() + [[j] for j in banner_jobs()] + [[j] for j in phone_hero_jobs()]
     jobs = [j for c in chains for j in c]
     if "--list" in args:
         for j in jobs:

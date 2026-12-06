@@ -23,19 +23,19 @@ export default async function OrderConfirmationPage({ params }: Props) {
   const cod = order.paymentType === 'cod' && order.paymentStatus === 'pending';
 
   return (
-    <div className="px-gutter pt-[clamp(64px,6.7vw,96px)] pb-[clamp(80px,8.9vw,128px)]">
-      <div className="mx-auto flex max-w-[880px] flex-col gap-12">
+    <div className="px-gutter pt-10 pb-16 md:pt-[clamp(64px,6.7vw,96px)] md:pb-[clamp(80px,8.9vw,128px)]">
+      <div className="mx-auto flex max-w-[880px] flex-col gap-9 md:gap-12">
         <div className="flex flex-col items-start gap-4">
           <Mark size={48} className="mb-2" />
           <span className="text-[12px] text-graphite">{order.status === 'cancelled' ? 'Order cancelled' : 'Order confirmed'}</span>
-          <h1 className="text-[clamp(36px,3.4vw,52px)] leading-none tracking-[-0.035em]">Thank you, {first}.</h1>
-          <p className="max-w-[54ch] text-[16px] leading-relaxed text-body">
+          <h1 className="text-[clamp(32px,3.4vw,52px)] leading-none tracking-[-0.035em]">Thank you, {first}.</h1>
+          <p className="max-w-[54ch] text-[15px] leading-relaxed text-body md:text-[16px]">
             We’ve sent a confirmation to {maskEmail(order.email)} and will text {formatBdMobile(order.shipPhone)} when your order is on its way.
             {cod ? ` Please have ${formatMoney(order.total)} ready for the courier.` : ''}
           </p>
         </div>
 
-        <dl className="grid grid-cols-1 gap-6 rounded-card bg-bone p-6 sm:grid-cols-3">
+        <dl className="grid grid-cols-2 gap-5 rounded-card bg-bone p-5 sm:grid-cols-3 md:gap-6 md:p-6">
           <div className="flex flex-col gap-1.5">
             <dt className="text-[12px] text-graphite">Order number</dt>
             <dd className="text-[15px] font-medium">{order.number}</dd>
@@ -44,7 +44,7 @@ export default async function OrderConfirmationPage({ params }: Props) {
             <dt className="text-[12px] text-graphite">Placed</dt>
             <dd className="text-[15px] font-medium">{formatDate(order.createdAt)}</dd>
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1.5 max-sm:col-span-2">
             <dt className="text-[12px] text-graphite">Estimated delivery</dt>
             <dd className="text-[15px] font-medium">{eta}</dd>
           </div>
@@ -130,7 +130,7 @@ export default async function OrderConfirmationPage({ params }: Props) {
           </section>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 max-md:flex-col">
           <Link href={order.userId ? `/account/orders/${order.number}` : '/account/register'} className="btn btn-primary btn-lg px-8">
             {order.userId ? 'Track your order' : 'Create an account'}
           </Link>

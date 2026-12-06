@@ -103,7 +103,8 @@ export function Swatch({ hex, size = 8 }: { hex: string; size?: number }) {
 
 export function Breadcrumbs({ items, dark = false }: { items: { label: string; href?: string }[]; dark?: boolean }) {
   return (
-    <nav aria-label="Breadcrumb" className={cn('text-[12px]', dark ? 'text-ash' : 'text-graphite')}>
+    // Phones skip the trail: it costs a line, and the back gesture does the same job.
+    <nav aria-label="Breadcrumb" className={cn('text-[12px] max-md:hidden', dark ? 'text-ash' : 'text-graphite')}>
       <ol className="flex flex-wrap items-center gap-2">
         {items.map((item, i) => (
           <li key={i} className="flex items-center gap-2">

@@ -546,12 +546,13 @@ const COLLECTIONS = [
 const PUBLIC = path.join(process.cwd(), 'public');
 const img = (url: string) => (existsSync(path.join(PUBLIC, url)) ? url : '');
 
-// Home page slideshow, one slide per collection. Images from tools/imagegen (Codex).
+// Home page slideshow, one slide per collection. Images from tools/imagegen (Codex), all light at
+// the top so the black see-through header reads over every slide.
 const HERO_SLIDES = [
-  { eyebrow: 'Winter 2026', title: 'Collection 01', body: 'The first collection of the season, now online.', ctaLabel: 'Discover the collection', ctaHref: '/collections/collection-01', image: '/images/banners/hero.jpg', dark: false },
-  { eyebrow: 'Wool and cashmere', title: 'The Winter Edit', body: 'Blazers, overshirts and shawls for Bangladesh’s short, cool winter.', ctaLabel: 'Shop the Winter Edit', ctaHref: '/collections/the-winter-edit', image: '/images/banners/hero-winter.jpg', dark: false },
-  { eyebrow: 'Eid, Puja and weddings', title: 'The Festive Edit', body: 'Panjabi, kurta and silk-blend pieces for the evenings that matter.', ctaLabel: 'Shop the Festive Edit', ctaHref: '/collections/the-festive-edit', image: '/images/banners/hero-festive.jpg', dark: true },
-  { eyebrow: 'Every day', title: 'Essentials', body: 'Shirts, T-shirts and trousers, made to be worn often and replaced rarely.', ctaLabel: 'Shop Essentials', ctaHref: '/collections/essentials', image: '/images/banners/hero-essentials.jpg', dark: false },
+  { eyebrow: 'Winter 2026', title: 'Collection 01', body: 'The first collection of the season, now online.', ctaLabel: 'Discover the collection', ctaHref: '/collections/collection-01', image: '/images/banners/hero.jpg', mobileImage: '/images/banners/hero-phone.jpg' },
+  { eyebrow: 'Wool and cashmere', title: 'The Winter Edit', body: 'Blazers, overshirts and shawls for Bangladesh’s short, cool winter.', ctaLabel: 'Shop the Winter Edit', ctaHref: '/collections/the-winter-edit', image: '/images/banners/hero-winter.jpg', mobileImage: '/images/banners/hero-winter-phone.jpg' },
+  { eyebrow: 'Eid, Puja and weddings', title: 'The Festive Edit', body: 'Panjabi, kurta and silk-blend pieces for the days that matter.', ctaLabel: 'Shop the Festive Edit', ctaHref: '/collections/the-festive-edit', image: '/images/banners/hero-festive.jpg', mobileImage: '/images/banners/hero-festive-phone.jpg' },
+  { eyebrow: 'Every day', title: 'Essentials', body: 'Shirts, T-shirts and trousers, made to be worn often and replaced rarely.', ctaLabel: 'Shop Essentials', ctaHref: '/collections/essentials', image: '/images/banners/hero-essentials.jpg', mobileImage: '/images/banners/hero-essentials-phone.jpg' },
 ];
 
 /**
@@ -560,7 +561,7 @@ const HERO_SLIDES = [
  */
 async function ensureHomepage() {
   if ((await db.heroSlide.count()) === 0) {
-    await db.heroSlide.createMany({ data: HERO_SLIDES.map((h, position) => ({ ...h, image: img(h.image), position })) });
+    await db.heroSlide.createMany({ data: HERO_SLIDES.map((h, position) => ({ ...h, image: img(h.image), mobileImage: img(h.mobileImage), position })) });
     console.log(`✓ ${HERO_SLIDES.length} hero slides`);
   }
   const s = await db.storeSettings.findUniqueOrThrow({ where: { id: 1 } });

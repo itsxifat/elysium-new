@@ -79,7 +79,7 @@ export function SearchPanel({ onClose }: { onClose: () => void }) {
   const term = q.trim();
   return (
     <div id="site-search" className="border-t border-hairline bg-paper">
-      <div className="px-gutter mx-auto max-w-[1440px] pt-6 pb-10">
+      <div className="px-gutter mx-auto max-w-[1440px] pt-4 pb-8 md:pt-6 md:pb-10">
         <form role="search" onSubmit={submit} className="flex items-center gap-4 border-b border-ink">
           <SearchIcon size={18} />
           <label htmlFor="site-search-input" className="sr-only">
@@ -92,7 +92,7 @@ export function SearchPanel({ onClose }: { onClose: () => void }) {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Search panjabi, kurta, colours…"
+            placeholder="Search panjabi, kurta…"
             autoComplete="off"
             maxLength={60}
             role="combobox"
@@ -107,8 +107,8 @@ export function SearchPanel({ onClose }: { onClose: () => void }) {
         </form>
 
         {term.length < 2 ? (
-          <div className="mt-6 flex flex-wrap items-center gap-2">
-            <span className="mr-2 text-[12px] text-graphite">Popular</span>
+          <div className="rail mt-6 flex flex-wrap items-center gap-2 max-md:mt-4 max-md:flex-nowrap max-md:gap-1.5">
+            <span className="mr-2 text-[12px] whitespace-nowrap text-graphite">Popular</span>
             {SUGGESTIONS.map((s) => (
               <button key={s} type="button" className="opt h-9 text-[12px]" onClick={() => setQ(s)}>
                 {s}

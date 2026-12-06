@@ -15,8 +15,8 @@ export default async function LoginPage({ searchParams }: Props) {
   if (user) redirect(next || (user.role === 'admin' ? '/admin' : '/account'));
 
   return (
-    <div className="px-gutter pt-14 pb-[clamp(80px,8.9vw,128px)]">
-      <div className="mx-auto grid max-w-[1040px] grid-cols-1 gap-x-24 gap-y-16 md:grid-cols-2">
+    <div className="px-gutter pt-8 pb-16 md:pt-14 md:pb-[clamp(80px,8.9vw,128px)]">
+      <div className="mx-auto grid max-w-[1040px] grid-cols-1 gap-x-24 gap-y-10 md:grid-cols-2 md:gap-y-16">
         <section aria-labelledby="signin-title" className="flex flex-col gap-8">
           <div className="flex flex-col gap-3">
             <h1 id="signin-title" className="text-[clamp(32px,2.8vw,40px)] leading-none tracking-[-0.03em]">
@@ -26,7 +26,7 @@ export default async function LoginPage({ searchParams }: Props) {
           </div>
           <LoginForm next={next} />
         </section>
-        <section aria-labelledby="new-title" className="flex flex-col gap-6 rounded-card bg-bone p-10 md:self-start">
+        <section aria-labelledby="new-title" className="flex flex-col gap-6 rounded-card bg-bone p-6 md:self-start md:p-10">
           <h2 id="new-title" className="text-[22px] tracking-[-0.02em]">
             New to Elysium?
           </h2>
@@ -38,7 +38,7 @@ export default async function LoginPage({ searchParams }: Props) {
               </li>
             ))}
           </ul>
-          <Link href={`/account/register${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="btn btn-secondary btn-lg self-start">
+          <Link href={`/account/register${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="btn btn-secondary btn-lg self-start max-md:self-stretch">
             Create an account
           </Link>
         </section>

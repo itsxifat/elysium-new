@@ -14,7 +14,7 @@ export default async function RegisterPage({ searchParams }: Props) {
   if (await getCurrentUser()) redirect(next || '/account');
 
   return (
-    <div className="px-gutter pt-14 pb-[clamp(80px,8.9vw,128px)]">
+    <div className="px-gutter pt-8 pb-16 md:pt-14 md:pb-[clamp(80px,8.9vw,128px)]">
       <div className="mx-auto flex max-w-[480px] flex-col gap-8">
         <div className="flex flex-col gap-3">
           <h1 className="text-[clamp(32px,2.8vw,40px)] leading-none tracking-[-0.03em]">Create an account</h1>
