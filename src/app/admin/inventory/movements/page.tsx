@@ -74,21 +74,61 @@ export default async function MovementsPage({ searchParams }: Props) {
       </div>
       <section className="card min-w-0" aria-label="Stock movements">
         <Tabs items={TABS.map((t) => ({ href: link({ reason: t.id === 'all' ? undefined : t.id, page: 1 }), label: t.label, count: counts[t.id] ?? 0, current: t.id === reason }))} />
-        <form role="search" className="flex flex-wrap items-center gap-3 border-b border-panel px-6 py-3">
+        <form role="search" className="flex flex-wrap items-center gap-3 border-b border-panel px-6 py-3 max-md:gap-2.5 max-md:px-[18px]">
           {reason !== 'all' ? <input type="hidden" name="reason" value={reason} /> : null}
-          <div className="relative max-w-[380px] flex-[1_1_260px]">
+          <div className="relative max-w-[380px] flex-[1_1_200px] max-md:max-w-none">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-graphite" size={14} />
             <label htmlFor="mv-q" className="sr-only">
               Search the ledger
             </label>
-            <input id="mv-q" name="q" type="search" defaultValue={q} placeholder="Product, SKU, order or PO number" className="field field-sm h-10 pl-9 text-[13px]" />
+            <input id="mv-q" name="q" type="search" defaultValue={q} placeholder="Product, SKU, order or PO number" className="field field-sm h-10 pl-9 text-[13px] max-md:text-[16px]" />
           </div>
           <button type="submit" className="btn btn-secondary btn-sm">
             Search
           </button>
         </form>
         {moves.length ? (
-          <div className="overflow-x-auto">
+          <>
+          <ul className="md:hidden">
+            {moves.map((m) => {
+              const href = refLink(m.reference);
+              return (
+                <li key={m.id} className="flex flex-col gap-1 border-b border-[#f3f1ed] px-[18px] py-3.5 last:border-b-0">
+                  <div className="flex items-start justify-between gap-3">
+                    <Link href={`/admin/products/${m.variant.product.id}`} className="min-w-0 text-[14px] font-medium">
+                      {m.variant.product.name}
+                    </Link>
+                    <span className={cn('tabular shrink-0 text-[15px] font-medium', m.change < 0 ? 'text-body' : 'text-positive')}>
+                      {m.change > 0 ? '+' : '−'}
+                      {Math.abs(m.change)}
+                    </span>
+                  </div>
+                  <span className="flex items-center gap-2 text-[12px] text-graphite">
+                    <Swatch hex={m.variant.colourHex} size={9} />
+                    {m.variant.colour} · {m.variant.size} · <span className="text-ink">{MOVEMENT_LABELS[m.reason as MovementReason] ?? m.reason}</span>
+                  </span>
+                  {m.note ? <span className="text-[12px] text-graphite">{m.note}</span> : null}
+                  <span className="tabular flex flex-wrap items-center gap-x-1.5 text-[12px] text-graphite">
+                    {dt.format(m.createdAt)} · {m.balanceAfter} left
+                    {m.reference ? (
+                      <>
+                        {' · '}
+                        {href ? (
+                          <Link href={href} className="inline-flex min-h-8 items-center text-ink underline underline-offset-2">
+                            {m.reference}
+                          </Link>
+                        ) : (
+                          m.reference
+                        )}
+                      </>
+                    ) : null}
+                    {m.author ? ` · ${m.author}` : ''}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="overflow-x-auto max-md:hidden">
             <table className="table">
               <thead>
                 <tr>
@@ -145,6 +185,7 @@ export default async function MovementsPage({ searchParams }: Props) {
               </tbody>
             </table>
           </div>
+          </>
         ) : (
           <Empty>No stock movements match.</Empty>
         )}

@@ -334,7 +334,7 @@ export function DraftLines({ poId, lines }: { poId: string; lines: PoLine[] }) {
   return (
     <form action={action} className="flex flex-col">
       <div className="overflow-x-auto">
-        <table className="table">
+        <table className="table rtable">
           <thead>
             <tr>
               <th scope="col">Item</th>
@@ -359,19 +359,21 @@ export function DraftLines({ poId, lines }: { poId: string; lines: PoLine[] }) {
                   </span>
                   <span className="tabular text-[12px] text-graphite">{l.sku}</span>
                 </td>
-                <td className="num">
-                  <input aria-label={`Quantity, ${l.label}`} name={`qty-${l.id}`} type="number" min={0} max={100000} defaultValue={l.quantity} className="field field-sm tabular w-[80px] text-right text-[13px]" />
+                <td className="num" data-label="Quantity">
+                  <input aria-label={`Quantity, ${l.label}`} name={`qty-${l.id}`} type="number" min={0} max={100000} defaultValue={l.quantity} className="field field-sm tabular w-[80px] text-right text-[13px] max-md:w-full max-md:text-left max-md:text-[16px]" />
                 </td>
-                <td className="num">
-                  <input aria-label={`Unit cost, ${l.label}`} name={`cost-${l.id}`} inputMode="decimal" defaultValue={centsToInput(l.unitCost)} className="field field-sm tabular w-[96px] text-right text-[13px]" />
+                <td className="num" data-label="Unit cost (৳)">
+                  <input aria-label={`Unit cost, ${l.label}`} name={`cost-${l.id}`} inputMode="decimal" defaultValue={centsToInput(l.unitCost)} className="field field-sm tabular w-[96px] text-right text-[13px] max-md:w-full max-md:text-left max-md:text-[16px]" />
                 </td>
-                <td className="num">{formatMoney(l.quantity * l.unitCost)}</td>
+                <td className="num" data-label="Line total">
+                  <span className="max-md:flex max-md:h-9 max-md:items-center">{formatMoney(l.quantity * l.unitCost)}</span>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <div className="flex items-center justify-between gap-3 border-t border-panel px-6 py-3">
+      <div className="flex items-center justify-between gap-3 border-t border-panel px-6 py-3 max-md:px-[18px]">
         <span className="text-[12px] text-graphite" role="status">
           {state.message ?? 'Set a quantity to 0 to remove the line.'}
         </span>
@@ -390,7 +392,7 @@ export function ReceiveLines({ poId, lines }: { poId: string; lines: PoLine[] })
   return (
     <form ref={formRef} action={action} className="flex flex-col">
       <div className="overflow-x-auto">
-        <table className="table">
+        <table className="table rtable">
           <thead>
             <tr>
               <th scope="col">Item</th>
@@ -417,9 +419,9 @@ export function ReceiveLines({ poId, lines }: { poId: string; lines: PoLine[] })
                     </span>
                     <span className="tabular text-[12px] text-graphite">{l.sku}</span>
                   </td>
-                  <td className="num">{l.quantity}</td>
-                  <td className="num">{l.received}</td>
-                  <td className="num">
+                  <td className="num" data-label="Ordered">{l.quantity}</td>
+                  <td className="num" data-label="Received">{l.received}</td>
+                  <td className="num" data-label="Arrived now">
                     {open > 0 ? (
                       <input
                         aria-label={`Arrived now, ${l.label}`}
@@ -428,7 +430,7 @@ export function ReceiveLines({ poId, lines }: { poId: string; lines: PoLine[] })
                         min={0}
                         max={open}
                         placeholder={String(open)}
-                        className="field field-sm tabular w-[80px] text-right text-[13px]"
+                        className="field field-sm tabular w-[80px] text-right text-[13px] max-md:w-full max-md:text-left max-md:text-[16px]"
                       />
                     ) : (
                       <span className="text-[12px] text-graphite">Complete</span>
@@ -440,7 +442,7 @@ export function ReceiveLines({ poId, lines }: { poId: string; lines: PoLine[] })
           </tbody>
         </table>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-panel px-6 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-panel px-6 py-3 max-md:px-[18px]">
         <span className={cn('text-[12px]', state.ok ? 'text-positive' : state.message ? 'text-critical' : 'text-graphite')} role="status">
           {state.message ?? 'Quantities go straight into stock and the ledger.'}
         </span>

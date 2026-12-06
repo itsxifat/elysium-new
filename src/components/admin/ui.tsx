@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { TabsRail } from './TabsRail';
 
 export function PageHeader({ title, note, actions }: { title: string; note?: React.ReactNode; actions?: React.ReactNode }) {
   return (
@@ -32,14 +33,14 @@ export function Card({ title, note, action, children, className, pad = true }: {
 
 export function Tabs({ items }: { items: { href: string; label: string; count?: number; current: boolean }[] }) {
   return (
-    <nav aria-label="Filter" className="flex flex-wrap gap-x-6 border-b border-hairline px-6">
+    <TabsRail label="Filter" className="flex flex-wrap gap-x-6 border-b border-hairline px-6 max-md:gap-x-5 max-md:px-[18px]">
       {items.map((t) => (
         <Link
           key={t.href}
           href={t.href}
           aria-current={t.current ? 'page' : undefined}
           className={cn(
-            '-mb-px flex min-h-12 items-center gap-2 border-b-2 text-[13px] font-medium',
+            '-mb-px flex min-h-12 shrink-0 items-center gap-2 border-b-2 text-[13px] font-medium whitespace-nowrap',
             t.current ? 'border-ink text-ink' : 'border-transparent text-graphite hover:text-ink',
           )}
         >
@@ -47,14 +48,14 @@ export function Tabs({ items }: { items: { href: string; label: string; count?: 
           {t.count != null ? <span className="tabular text-[12px] font-normal text-graphite">{t.count}</span> : null}
         </Link>
       ))}
-    </nav>
+    </TabsRail>
   );
 }
 
 export function Pager({ page, pages, href }: { page: number; pages: number; href: (p: number) => string }) {
   if (pages <= 1) return null;
   return (
-    <nav aria-label="Pagination" className="flex items-center justify-between gap-4 border-t border-hairline px-6 py-3 text-[12px] text-graphite">
+    <nav aria-label="Pagination" className="flex items-center justify-between gap-4 border-t border-hairline px-6 py-3 text-[12px] text-graphite max-md:px-[18px]">
       <span className="tabular">
         Page {page} of {pages}
       </span>
@@ -76,16 +77,19 @@ export function Pager({ page, pages, href }: { page: number; pages: number; href
 
 export function Kpi({ label, value, delta, good, hint }: { label: string; value: string; delta?: string; good?: boolean | null; hint?: string }) {
   return (
-    <div className="card flex flex-col gap-2.5 px-6 py-[22px]">
+    // Phones: two to a row, so the four headline numbers fit on one screen.
+    <div className="card flex min-w-0 flex-col gap-2.5 px-6 py-[22px] max-md:gap-2 max-md:px-4 max-md:py-4">
       <span className="text-[12px] text-graphite">{label}</span>
-      <span className="tabular text-[30px] leading-none font-medium tracking-[-0.03em]">{value}</span>
+      <span className="tabular truncate text-[30px] leading-none font-medium tracking-[-0.03em] max-md:text-[22px]">{value}</span>
       {delta ? (
-        <span className="inline-flex items-center gap-1.5 text-[12px]">
+        <span className="inline-flex flex-wrap items-center gap-x-1.5 text-[12px] max-md:text-[11px]">
           <span className={cn('font-medium', good == null ? 'text-neutral' : good ? 'text-positive' : 'text-critical')}>{delta}</span>
-          <span className="text-graphite">vs previous period</span>
+          <span className="text-graphite">
+            vs previous<span className="max-md:hidden"> period</span>
+          </span>
         </span>
       ) : hint ? (
-        <span className="text-[12px] text-graphite">{hint}</span>
+        <span className="text-[12px] text-graphite max-md:text-[11px] max-md:leading-snug">{hint}</span>
       ) : null}
     </div>
   );

@@ -31,7 +31,34 @@ export default async function DiscountsPage() {
       <div className="flex flex-wrap items-start gap-4">
         <Card title="Codes" className="flex-[2_1_600px]" pad={false}>
           {discounts.length ? (
-            <div className="overflow-x-auto">
+            <>
+            <ul className="md:hidden">
+              {discounts.map((d) => {
+                const st = state(d);
+                const i = byCode.get(d.code);
+                return (
+                  <li key={d.id} className="flex flex-col gap-1.5 border-b border-[#f3f1ed] px-[18px] py-3.5 last:border-b-0">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="flex items-center gap-2">
+                        <span className="tabular text-[14px] font-medium">{d.code}</span>
+                        <Chip tone={st.tone}>{st.label}</Chip>
+                      </span>
+                      <DiscountRowActions id={d.id} active={d.active} code={d.code} />
+                    </div>
+                    <span className="text-[12px] text-graphite">
+                      {describeDiscount(d)}
+                      {d.endsAt ? ` · ends ${formatDate(d.endsAt)}` : ''}
+                      {d.description ? ` · ${d.description}` : ''}
+                    </span>
+                    <span className="tabular text-[12px]">
+                      Used {d.usedCount}
+                      {d.usageLimit != null ? ` of ${d.usageLimit}` : ''} · {formatMoney(i?._sum.total ?? 0)} in sales · {formatMoney(i?._sum.discountTotal ?? 0)} given away
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="overflow-x-auto max-md:hidden">
               <table className="table">
                 <thead>
                   <tr>
@@ -68,7 +95,7 @@ export default async function DiscountsPage() {
                         <td>
                           <Chip tone={s.tone}>{s.label}</Chip>
                         </td>
-                        <td className="tabular text-graphite">
+                        <td className="tabular whitespace-nowrap text-graphite">
                           {d.usedCount}
                           {d.usageLimit != null ? ` / ${d.usageLimit}` : ''}
                         </td>
@@ -83,6 +110,7 @@ export default async function DiscountsPage() {
                 </tbody>
               </table>
             </div>
+            </>
           ) : (
             <p className="px-6 py-10 text-center text-[13px] text-graphite">No discount codes yet.</p>
           )}

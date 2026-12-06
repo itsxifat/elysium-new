@@ -79,7 +79,7 @@ export default async function PurchaseOrderPage({ params }: Props) {
           ) : (
             <Card title="Items" pad={false}>
               <div className="overflow-x-auto">
-                <table className="table">
+                <table className="table rtable">
                   <thead>
                     <tr>
                       <th scope="col">Item</th>
@@ -104,9 +104,15 @@ export default async function PurchaseOrderPage({ params }: Props) {
                           </Link>
                           <span className="tabular text-[12px] text-graphite">{l.variant.sku}</span>
                         </td>
-                        <td className="num">{l.quantity}</td>
-                        <td className="num">{l.received}</td>
-                        <td className="num">{formatMoney(l.unitCost)}</td>
+                        <td className="num" data-label="Ordered">
+                          {l.quantity}
+                        </td>
+                        <td className="num" data-label="Received">
+                          {l.received}
+                        </td>
+                        <td className="num" data-label="Unit cost">
+                          {formatMoney(l.unitCost)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

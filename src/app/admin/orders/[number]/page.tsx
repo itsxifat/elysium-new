@@ -2,13 +2,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { NoteForm, OrderStatusActions, RefundForm, ReturnActions, TrackingForm } from '@/components/admin/OrderActions';
 import { Card } from '@/components/admin/ui';
-import { ChevronLeft } from '@/components/icons';
-import { Breadcrumbs, Chip, Swatch } from '@/components/ui';
+import { ChevronLeft, PhoneIcon, PrinterIcon, WhatsAppIcon } from '@/components/icons';
+import { Breadcrumbs, Chip, ProductImage, Swatch } from '@/components/ui';
 import { requireAdmin } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { formatMoney } from '@/lib/money';
+import { orderItemImages } from '@/lib/order-images';
 import { ORDER_STATUS, PAYMENT_STATUS, RETURN_STATUS } from '@/lib/order-status';
-import { placeholderStyle } from '@/lib/tones';
 import { ZONE_LABELS, formatBdMobile, whatsappLink, type DeliveryZone } from '@/lib/bd';
 import { deliveryNote, type ShippingMethod } from '@/lib/pricing';
 import { DEVICE_LABELS, SOURCE_LABELS, type Device, type TrafficSource } from '@/lib/track';
@@ -38,6 +38,8 @@ export default async function AdminOrder({ params }: Props) {
   });
   if (!order) notFound();
   const itemById = new Map(order.items.map((i) => [i.id, i]));
+  const photos = await orderItemImages(order.items);
+  const wa = order.shipPhone ? whatsappLink(order.shipPhone) : null;
   const units = order.items.reduce((n, i) => n + i.quantity, 0);
   const refundable = order.total - order.refundedTotal;
   const status = ORDER_STATUS[order.status];
@@ -61,7 +63,16 @@ export default async function AdminOrder({ params }: Props) {
               Placed {dt.format(order.createdAt)} · {plural(units, 'item')} · {formatMoney(order.total)}
             </span>
           </div>
-          <OrderStatusActions orderId={order.id} status={order.status} />
+          <div className="flex flex-wrap items-center gap-2">
+            <a href={`/admin/orders/print?doc=slip&n=${order.number}`} target="_blank" rel="noopener" className="btn btn-inverse h-10 text-[12px]">
+              <PrinterIcon />
+              Packing slip
+            </a>
+            <a href={`/admin/orders/print?doc=invoice&n=${order.number}`} target="_blank" rel="noopener" className="btn btn-inverse h-10 text-[12px]">
+              Invoice
+            </a>
+            <OrderStatusActions orderId={order.id} status={order.status} />
+          </div>
         </div>
       </div>
 
@@ -70,8 +81,8 @@ export default async function AdminOrder({ params }: Props) {
           <Card title={`Items · ${plural(units, 'unit')}`} pad={false}>
             <ul>
               {order.items.map((i) => (
-                <li key={i.id} className="flex items-center gap-4 border-b border-hairline px-6 py-4 last:border-b-0">
-                  <span aria-hidden="true" className="h-16 w-12 shrink-0 rounded-[10px]" style={placeholderStyle(i.colourHex)} />
+                <li key={i.id} className="flex items-center gap-4 border-b border-hairline px-6 py-4 last:border-b-0 max-md:gap-3 max-md:px-[18px]">
+                  <ProductImage src={photos.get(i.id) ?? null} alt="" tone={i.colourHex} sizes="48px" className="h-16 w-12 shrink-0 rounded-[10px]" />
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     {i.productId ? (
                       <Link href={`/admin/products/${i.productId}`} className="text-[14px] font-medium hover:underline hover:underline-offset-4">
@@ -84,12 +95,15 @@ export default async function AdminOrder({ params }: Props) {
                       <Swatch hex={i.colourHex} />
                       {i.colour} · {i.size} · <span className="tabular">{i.sku}</span>
                     </span>
+                    <span className="tabular text-[12px] text-graphite md:hidden">
+                      {formatMoney(i.price)} × {i.quantity}
+                    </span>
                     {i.returnedQty ? <span className="text-[12px] text-attention">{i.returnedQty} returned</span> : null}
                   </div>
-                  <span className="tabular text-[13px] text-graphite">
+                  <span className="tabular text-[13px] text-graphite max-md:hidden">
                     {formatMoney(i.price)} × {i.quantity}
                   </span>
-                  <span className="tabular w-24 text-right text-[14px] font-medium">{formatMoney(i.price * i.quantity)}</span>
+                  <span className="tabular w-24 shrink-0 text-right text-[14px] font-medium max-md:w-auto">{formatMoney(i.price * i.quantity)}</span>
                 </li>
               ))}
             </ul>
@@ -212,18 +226,7 @@ export default async function AdminOrder({ params }: Props) {
               <a href={`mailto:${order.email}`} className="break-all text-graphite hover:text-ink">
                 {order.email}
               </a>
-              {order.shipPhone ? (
-                <span className="flex items-center gap-3 text-graphite">
-                  <a href={`tel:${order.shipPhone}`} className="tabular hover:text-ink">
-                    {formatBdMobile(order.shipPhone)}
-                  </a>
-                  {whatsappLink(order.shipPhone) ? (
-                    <a href={whatsappLink(order.shipPhone)!} target="_blank" rel="noopener noreferrer" className="text-[12px] underline underline-offset-2 hover:text-ink">
-                      WhatsApp
-                    </a>
-                  ) : null}
-                </span>
-              ) : null}
+              {order.shipPhone ? <span className="tabular text-graphite">{formatBdMobile(order.shipPhone)}</span> : null}
               <span className="text-[12px] text-graphite">
                 {order.contact ? `${plural(order.contact._count.orders, 'order')} · contact since ${formatDate(order.contact.createdAt)}` : 'Guest'}
                 {order.userId ? ' · has an account' : ''}
@@ -233,6 +236,20 @@ export default async function AdminOrder({ params }: Props) {
                 {order.device ? ` on ${(DEVICE_LABELS[order.device as Device] ?? order.device).toLowerCase()}` : ''}
               </span>
             </div>
+            {order.shipPhone ? (
+              <div className="mt-4 flex gap-2">
+                <a href={`tel:${order.shipPhone}`} className="btn btn-quiet h-10 flex-1 text-[12px]">
+                  <PhoneIcon />
+                  Call
+                </a>
+                {wa ? (
+                  <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-quiet h-10 flex-1 text-[12px]">
+                    <WhatsAppIcon />
+                    WhatsApp
+                  </a>
+                ) : null}
+              </div>
+            ) : null}
           </Card>
           <Card title="Shipping">
             <div className="flex flex-col gap-5">

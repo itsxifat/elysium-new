@@ -56,7 +56,7 @@ export function RefundForm({ orderId, max }: { orderId: string; max: number }) {
         </label>
         <div className="relative">
           <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[14px] text-graphite">
-            $
+            ৳
           </span>
           <input
             id="refund-amount"

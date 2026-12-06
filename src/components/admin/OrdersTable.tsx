@@ -6,6 +6,7 @@ import { useState, useTransition } from 'react';
 import { fulfilOrders } from '@/actions/admin-orders';
 import { Chip } from '@/components/ui';
 import { formatMoney } from '@/lib/money';
+import { cn } from '@/lib/utils';
 import { ORDER_STATUS, PAYMENT_STATUS } from '@/lib/order-status';
 import { PAYMENT_LABELS, type PaymentType } from '@/lib/validation';
 
@@ -55,7 +56,7 @@ export function OrdersTable({ rows }: { rows: OrderRow[] }) {
 
   return (
     <>
-      <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-panel bg-faint px-6 py-2" aria-live="polite">
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-panel bg-faint px-6 py-2 max-md:px-[18px]" aria-live="polite">
         {selected.size ? (
           <>
             <span className="text-[13px] font-medium">{selected.size} selected</span>
@@ -63,16 +64,74 @@ export function OrdersTable({ rows }: { rows: OrderRow[] }) {
               <button type="button" onClick={() => setSelected(new Set())} className="btn btn-quiet btn-sm">
                 Clear
               </button>
+              <a
+                href={`/admin/orders/print?doc=slip&n=${rows.filter((r) => selected.has(r.id)).map((r) => r.number).join(',')}`}
+                target="_blank"
+                rel="noopener"
+                className="btn btn-quiet btn-sm"
+              >
+                Print slips
+              </a>
               <button type="button" onClick={fulfil} disabled={pending} className="btn btn-primary btn-sm">
                 {pending ? 'Fulfilling…' : 'Mark as fulfilled'}
               </button>
             </div>
           </>
         ) : (
-          <span className="text-[13px] text-graphite">{message || 'Select unfulfilled orders to fulfil them together.'}</span>
+          <>
+            <span className="text-[13px] text-graphite">{message || 'Select unfulfilled orders to fulfil them together.'}</span>
+            {selectable.length ? (
+              <button type="button" onClick={() => setSelected(new Set(selectable.map((r) => r.id)))} className="btn btn-quiet btn-sm md:hidden">
+                Select all {selectable.length}
+              </button>
+            ) : null}
+          </>
         )}
       </div>
-      <div className="overflow-x-auto">
+
+      {/* Phones: one card per order. The whole card opens the order; the box beside it selects. */}
+      <ul className="md:hidden">
+        {rows.map((o) => {
+          const pay = PAYMENT_STATUS[o.paymentStatus];
+          const st = ORDER_STATUS[o.status];
+          return (
+            <li key={o.id} className={cn('relative flex gap-3 border-b border-[#f3f1ed] px-[18px] py-3.5 last:border-b-0', selected.has(o.id) && 'bg-faint')}>
+              {selectable.length ? (
+                <span className="relative z-10 -my-1 -ml-1.5 flex w-8 shrink-0 justify-center pt-1">
+                  {o.status === 'unfulfilled' ? (
+                    <input type="checkbox" className="box" aria-label={`Select order ${o.number}`} checked={selected.has(o.id)} onChange={() => toggle(o.id)} />
+                  ) : null}
+                </span>
+              ) : null}
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <Link href={`/admin/orders/${o.number}`} className="text-[14px] font-medium whitespace-nowrap after:absolute after:inset-0">
+                    {o.number}
+                    {o.shippingMethod !== 'standard' ? <span className="ml-2 text-[11px] font-normal text-graphite capitalize">{o.shippingMethod}</span> : null}
+                  </Link>
+                  <span className="tabular text-[14px] font-medium">{formatMoney(o.total)}</span>
+                </div>
+                <div className="flex items-baseline justify-between gap-3 text-[12px] text-graphite">
+                  <span className="truncate">
+                    {o.name} · {o.district}
+                  </span>
+                  <span className="shrink-0 whitespace-nowrap">{o.placed}</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <Chip tone={pay?.tone ?? 'neutral'}>{pay?.label ?? o.paymentStatus}</Chip>
+                  <Chip tone={st?.tone ?? 'neutral'}>{st?.label ?? o.status}</Chip>
+                  {o.openReturn ? <Chip tone="attention">Return open</Chip> : null}
+                  <span className="text-[11px] text-graphite">
+                    {PAYMENT_LABELS[o.paymentType as PaymentType] ?? o.paymentType} · {o.items} {o.items === 1 ? 'item' : 'items'}
+                  </span>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="overflow-x-auto max-md:hidden">
         <table className="table">
           <thead>
             <tr>

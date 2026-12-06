@@ -99,7 +99,7 @@ export default async function InventoryPage({ searchParams }: Props) {
           </>
         }
       />
-      <section aria-label="Stock summary" className="grid grid-cols-[repeat(auto-fit,minmax(min(190px,100%),1fr))] gap-4">
+      <section aria-label="Stock summary" className="grid grid-cols-[repeat(auto-fit,minmax(min(190px,100%),1fr))] gap-4 max-md:grid-cols-2 max-md:gap-3">
         <Kpi label="Units in stock" value={units.toLocaleString('en-IN')} hint={`${formatMoney(Math.round(costValue))} at cost`} />
         <Kpi label="Sold, last 30 days" value={sold.toLocaleString('en-IN')} hint={turnoverDays != null ? `Stock lasts about ${turnoverDays} days at this pace` : 'No sales yet'} />
         <Kpi label="To reorder" value={String(counts.reorder)} hint={`${counts.out} sold out · ${counts.waiting} with customers waiting`} />
@@ -131,21 +131,70 @@ export default async function InventoryPage({ searchParams }: Props) {
 
       <section className="card min-w-0" aria-label="Variants">
         <Tabs items={TABS.map((t) => ({ href: link({ filter: t.id === 'all' ? undefined : t.id, page: 1 }), label: t.label, count: t.id === 'settings' ? undefined : counts[t.id], current: t.id === tab }))} />
-        <form role="search" className="flex flex-wrap items-center gap-3 border-b border-panel px-6 py-3">
+        <form role="search" className="flex flex-wrap items-center gap-3 border-b border-panel px-6 py-3 max-md:gap-2.5 max-md:px-[18px]">
           {tab !== 'all' ? <input type="hidden" name="filter" value={tab} /> : null}
-          <div className="relative max-w-[380px] flex-[1_1_260px]">
+          <div className="relative max-w-[380px] flex-[1_1_200px] max-md:max-w-none">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-graphite" size={14} />
             <label htmlFor="inv-q" className="sr-only">
               Search inventory
             </label>
-            <input id="inv-q" name="q" type="search" defaultValue={q} placeholder="Product, colour, size or SKU" className="field field-sm h-10 pl-9 text-[13px]" />
+            <input id="inv-q" name="q" type="search" defaultValue={q} placeholder="Product, colour, size or SKU" className="field field-sm h-10 pl-9 text-[13px] max-md:text-[16px]" />
           </div>
           <button type="submit" className="btn btn-secondary btn-sm">
             Search
           </button>
         </form>
         {shown.length ? (
-          <div className="overflow-x-auto">
+          <>
+          {/* Phones: one card per variant, with its stock and Adjust on the right. */}
+          <ul className="md:hidden">
+            {shown.map((r) => (
+              <li key={r.id} className="flex flex-col gap-2 border-b border-[#f3f1ed] px-[18px] py-3.5 last:border-b-0">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <Link href={`/admin/products/${r.productId}`} className="truncate text-[14px] font-medium">
+                      {r.product}
+                    </Link>
+                    <span className="flex min-w-0 items-center gap-2 text-[12px] text-graphite">
+                      <Swatch hex={r.colourHex} size={9} />
+                      <span className="truncate">
+                        {r.colour} · {r.size} · <span className="tabular">{r.sku}</span>
+                        {r.productStatus !== 'active' ? <span className="capitalize"> · {r.productStatus}</span> : null}
+                      </span>
+                    </span>
+                  </div>
+                  {tab === 'settings' ? null : (
+                    <div className="shrink-0">
+                      <StockAdjust variantId={r.id} stock={r.stock} reorderPoint={r.reorderPoint} label={`${r.product}, ${r.colour} ${r.size}`} />
+                    </div>
+                  )}
+                </div>
+                {tab === 'settings' ? (
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-[12px] text-graphite">{r.supplier ?? 'No supplier'}</span>
+                    <ReorderSettings variantId={r.id} reorderPoint={r.reorderPoint} reorderQty={r.reorderQty} />
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[12px] text-graphite">
+                    {r.stock <= 0 ? <Chip tone="critical">Sold out</Chip> : r.stock <= r.reorderPoint ? <Chip tone="attention">Low</Chip> : <Chip tone="neutral">In stock</Chip>}
+                    {r.waiting ? <Chip tone="outline">{r.waiting} waiting</Chip> : null}
+                    <span className="tabular">
+                      {r.sold} sold in 30 days
+                      {r.cover != null ? ` · lasts ${cover(r).toLowerCase()}` : ''}
+                      {r.incoming ? ` · ${r.incoming} on order` : ''}
+                    </span>
+                    {tab === 'reorder' ? (
+                      <span className="w-full text-ink">
+                        Suggest ordering <span className="tabular font-medium">{r.suggest}</span>
+                        {r.reason ? <span className="text-graphite"> · {r.reason}</span> : null}
+                      </span>
+                    ) : null}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+          <div className="overflow-x-auto max-md:hidden">
             <table className="table">
               <thead>
                 <tr>
@@ -224,6 +273,7 @@ export default async function InventoryPage({ searchParams }: Props) {
               </tbody>
             </table>
           </div>
+          </>
         ) : (
           <Empty>
             {q

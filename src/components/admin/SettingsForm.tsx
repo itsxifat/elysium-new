@@ -99,14 +99,7 @@ export function SettingsForm({ settings }: { settings: SettingsValues }) {
         start(() => formAction(fd));
       }}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <FormMessage state={state} />
-        </div>
-        <button type="submit" disabled={pending} className="btn btn-primary h-10 text-[12px]">
-          {pending ? 'Saving…' : 'Save settings'}
-        </button>
-      </div>
+      <FormMessage state={state} />
 
       <div className="flex flex-wrap items-start gap-4">
         <div className="flex min-w-0 flex-[2_1_560px] flex-col gap-4">
@@ -219,13 +212,13 @@ export function SettingsForm({ settings }: { settings: SettingsValues }) {
         </div>
 
         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
-          <section className="card card-pad flex flex-col gap-5" aria-labelledby="st-store">
+          <section id="store-details" className="card card-pad flex scroll-mt-6 flex-col gap-5" aria-labelledby="st-store">
             <h2 id="st-store" className="card-title">
               Store details
             </h2>
             {text('storeName', 'Store name', { maxLength: 60 })}
-            {text('careEmail', 'Client care email', { type: 'email', maxLength: 120 }, 'Shown on the help page and in emails.')}
-            {text('carePhone', 'Client care phone', { type: 'tel', maxLength: 30, placeholder: '+880 1XXX-XXXXXX' })}
+            {text('careEmail', 'Client care email', { type: 'email', maxLength: 120 }, 'Shown in the footer, on the help page and in emails.')}
+            {text('carePhone', 'Client care phone', { type: 'tel', maxLength: 30, placeholder: '01XXX-XXXXXX' }, 'A Bangladeshi mobile adds WhatsApp and call buttons to the footer and help page.')}
             {text('careHours', 'Client care hours', { maxLength: 80 })}
           </section>
           <section className="card card-pad flex flex-col gap-5" aria-labelledby="st-returns">
@@ -235,6 +228,16 @@ export function SettingsForm({ settings }: { settings: SettingsValues }) {
             {text('returnWindowDays', 'Return window in days', { type: 'number', min: 0, max: 365, inputMode: 'numeric' }, 'Customers can start a return from their account within this many days of delivery.')}
           </section>
         </div>
+      </div>
+
+      {/* The page is long, so Save stays in reach at the bottom of the screen wherever you are. */}
+      <div className="sticky bottom-3 z-20 flex items-center justify-between gap-3 rounded-full bg-ink py-2 pr-2 pl-5 text-paper shadow-[0_8px_30px_rgba(0,0,0,0.18)] md:bottom-5 md:ml-auto md:w-[min(100%,460px)]">
+        <span className="min-w-0 truncate text-[12px] text-ash" aria-hidden="true">
+          {pending ? 'Saving your changes…' : state.ok ? 'All changes saved' : state.message ? 'Check the fields marked above' : 'Changes go live when you save'}
+        </span>
+        <button type="submit" disabled={pending} className="btn btn-inverse h-10 shrink-0 text-[12px]">
+          {pending ? 'Saving…' : 'Save settings'}
+        </button>
       </div>
     </form>
   );

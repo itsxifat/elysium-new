@@ -44,7 +44,7 @@ export function ProductsTable({ rows }: { rows: ProductRow[] }) {
   return (
     <>
       {selected.size ? (
-        <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-panel bg-faint px-6 py-2" aria-busy={pending}>
+        <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-panel bg-faint px-6 py-2 max-md:px-[18px]" aria-busy={pending}>
           <span className="text-[13px] font-medium">{selected.size} selected</span>
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={pending} onClick={() => apply('draft')} className="btn btn-quiet btn-sm">
@@ -59,7 +59,35 @@ export function ProductsTable({ rows }: { rows: ProductRow[] }) {
           </div>
         </div>
       ) : null}
-      <div className="overflow-x-auto">
+      {/* Phones: a card per product, photo first, so the list reads like the shop. */}
+      <ul className="md:hidden">
+        {rows.map((p) => {
+          const st = PRODUCT_STATUS[p.status];
+          return (
+            <li key={p.id} className="relative flex items-center gap-3.5 border-b border-[#f3f1ed] px-[18px] py-3 last:border-b-0">
+              <ProductImage src={p.image} alt="" tone={p.tone} sizes="48px" className="h-16 w-12 shrink-0 rounded-lg" />
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <div className="flex items-baseline justify-between gap-3">
+                  <Link href={`/admin/products/${p.id}`} className="truncate text-[14px] font-medium after:absolute after:inset-0">
+                    {p.name}
+                  </Link>
+                  <span className="tabular shrink-0 text-[14px] font-medium">{formatMoney(p.price)}</span>
+                </div>
+                <span className="truncate text-[12px] text-graphite">
+                  {p.sku} · {p.category}
+                </span>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5 text-[12px]">
+                  <Chip tone={st?.tone ?? 'neutral'}>{st?.label ?? p.status}</Chip>
+                  <span className={p.stock === 0 ? 'text-critical' : p.stock <= LOW_STOCK ? 'text-attention' : 'text-graphite'}>
+                    <span className="tabular">{p.stock}</span> in stock{p.soldOut ? ` · ${p.soldOut} sold out` : ''}
+                  </span>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="overflow-x-auto max-md:hidden">
         <table className="table">
           <thead>
             <tr>
@@ -124,7 +152,15 @@ export function ProductsTable({ rows }: { rows: ProductRow[] }) {
                   {p.category}
                   <span className="capitalize"> · {p.gender}</span>
                 </td>
-                <td className="tabular text-graphite">{p.rating != null ? `${p.rating.toFixed(1)} · ${p.reviews}` : '—'}</td>
+                <td className="tabular text-graphite">
+                  {p.rating != null ? (
+                    <>
+                      <span className="text-ink">{p.rating.toFixed(1)}</span> ({p.reviews})
+                    </>
+                  ) : (
+                    '—'
+                  )}
+                </td>
                 <td className="num">
                   {p.compareAt ? <span className="mr-2 text-graphite line-through">{formatMoney(p.compareAt)}</span> : null}
                   {formatMoney(p.price)}

@@ -78,7 +78,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
         actions={<PeriodSwitch periods={PERIODS} current={r.id} href={(id) => `/admin/analytics?period=${id}`} />}
       />
 
-      <section aria-label="Key figures" className="grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-4">
+      <section aria-label="Key figures" className="grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-4 max-md:grid-cols-2 max-md:gap-3">
         <Kpi label="Net revenue" value={money(cur.revenue)} delta={d(cur.revenue, prev.revenue).text} good={d(cur.revenue, prev.revenue).good} />
         <Kpi label="Orders" value={num(cur.orders)} delta={d(cur.orders, prev.orders).text} good={d(cur.orders, prev.orders).good} />
         <Kpi label="Conversion rate" value={pct(cur.orders, t.sessions, 2)} delta={d(conv, prevConv).text} good={d(conv, prevConv).good} />
@@ -125,7 +125,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
       <div className="flex flex-wrap gap-4">
         <Card title="Traffic sources" note="Sessions, and the orders and revenue they brought" className="flex-[2_1_560px]" pad={false}>
           <div className="overflow-x-auto">
-            <table className="table">
+            <table className="table rtable [--rt-cols:4]">
               <thead>
                 <tr>
                   <th scope="col">Source</th>
@@ -146,11 +146,19 @@ export default async function AnalyticsPage({ searchParams }: Props) {
               <tbody>
                 {sourceRows.map((s) => (
                   <tr key={s.id}>
-                    <td>{s.label}</td>
-                    <td className="num">{num(s.sessions)}</td>
-                    <td className="num">{num(s.orders)}</td>
-                    <td className="num">{pct(s.orders, s.sessions, 2)}</td>
-                    <td className="num">{money(s.revenue)}</td>
+                    <td className="max-md:font-medium">{s.label}</td>
+                    <td className="num" data-label="Sessions">
+                      {num(s.sessions)}
+                    </td>
+                    <td className="num" data-label="Orders">
+                      {num(s.orders)}
+                    </td>
+                    <td className="num" data-label="Conversion">
+                      {pct(s.orders, s.sessions, 2)}
+                    </td>
+                    <td className="num" data-label="Revenue">
+                      {money(s.revenue)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -248,7 +256,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
 
       <Card title="Product performance" note="Views and add-to-bag events from the store, units and revenue from orders" pad={false}>
         <div className="overflow-x-auto">
-          <table className="table">
+          <table className="table rtable">
             <thead>
               <tr>
                 <th scope="col">Product</th>
@@ -281,14 +289,24 @@ export default async function AnalyticsPage({ searchParams }: Props) {
                     </Link>
                     <span className="block text-[12px] text-graphite">{p.category}</span>
                   </td>
-                  <td className="num">{num(p.views)}</td>
-                  <td className="num">
+                  <td className="num" data-label="Views">
+                    {num(p.views)}
+                  </td>
+                  <td className="num" data-label="Added to bag">
                     {num(p.addToBags)} <span className="text-graphite">· {pct(p.addToBags, p.views, 0)}</span>
                   </td>
-                  <td className="num">{num(p.units)}</td>
-                  <td className="num">{pct(p.units, p.views)}</td>
-                  <td className="num">{p.returned ? `${num(p.returned)} · ${pct(p.returned, p.units, 0)}` : '—'}</td>
-                  <td className="num">{money(p.revenue)}</td>
+                  <td className="num" data-label="Units sold">
+                    {num(p.units)}
+                  </td>
+                  <td className="num" data-label="View to sale">
+                    {pct(p.units, p.views)}
+                  </td>
+                  <td className="num" data-label="Returned">
+                    {p.returned ? `${num(p.returned)} · ${pct(p.returned, p.units, 0)}` : '—'}
+                  </td>
+                  <td className="num" data-label="Revenue">
+                    {money(p.revenue)}
+                  </td>
                 </tr>
               ))}
             </tbody>
