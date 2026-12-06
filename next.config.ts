@@ -36,7 +36,12 @@ const nextConfig: NextConfig = {
   ...(process.env.NEXT_OUTPUT === 'standalone' ? { output: 'standalone' as const } : {}),
   poweredByHeader: false,
   images: {
-    formats: ['image/avif', 'image/webp'],
+    // Kept small for the shared, memory-short server. Resizing to AVIF, or to the default 2048 and
+    // 3840 widths, takes far more memory than WebP at 1920 or less. On 2026-12-06 a burst of
+    // w=3840 requests froze the store. Uploads are at most 6 MB (src/lib/storage.ts).
+    formats: ['image/webp'],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    maximumResponseBody: 10_000_000,
     qualities: [75],
     localPatterns: [
       { pathname: '/media/**', search: '' },
