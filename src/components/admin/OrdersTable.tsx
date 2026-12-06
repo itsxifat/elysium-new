@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { fulfilOrders } from '@/actions/admin-orders';
+import { COURIER_LABELS, type Courier } from '@/lib/courier-meta';
 import { Chip } from '@/components/ui';
 import { formatMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
@@ -24,9 +25,11 @@ export type OrderRow = {
   shippingMethod: string;
   paymentType: string;
   district: string;
+  /** "Pathao · in transit" when booked with a connected courier. */
+  courier: string;
 };
 
-export function OrdersTable({ rows }: { rows: OrderRow[] }) {
+export function OrdersTable({ rows, couriersOn }: { rows: OrderRow[]; couriersOn: boolean }) {
   const router = useRouter();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [message, setMessage] = useState('');
@@ -45,11 +48,24 @@ export function OrdersTable({ rows }: { rows: OrderRow[] }) {
   }
 
   function fulfil() {
-    const ids = [...selected];
+    // Oldest first, ten at a time: each courier booking is a call to the courier, and a long batch
+    // would outlast the server's request timeout.
+    const ids = rows.filter((r) => selected.has(r.id)).map((r) => r.id).reverse();
     start(async () => {
-      const r = await fulfilOrders(ids);
+      let count = 0;
+      const booked: Partial<Record<Courier, number>> = {};
+      const failed: string[] = [];
+      for (let i = 0; i < ids.length; i += 10) {
+        setMessage(ids.length > 10 ? `Booking ${Math.min(i + 10, ids.length)} of ${ids.length}…` : '');
+        const r = await fulfilOrders(ids.slice(i, i + 10));
+        count += r.count;
+        failed.push(...r.failed);
+        for (const [c, n] of Object.entries(r.booked)) booked[c as Courier] = (booked[c as Courier] ?? 0) + (n ?? 0);
+      }
       setSelected(new Set());
-      setMessage(r.ok ? `${r.count} ${r.count === 1 ? 'order' : 'orders'} marked as fulfilled. Customers were emailed tracking.` : 'Those orders could not be fulfilled.');
+      const by = Object.entries(booked).map(([c, n]) => `${n} ${COURIER_LABELS[c as Courier]}`);
+      const done = count ? `${count} ${count === 1 ? 'order' : 'orders'} ${by.length ? `booked: ${by.join(', ')}` : 'marked as fulfilled'}.` : '';
+      setMessage([done, failed.length ? `${failed.length} not booked. ${failed.slice(0, 2).join(' ')}${failed.length > 2 ? ' …' : ''}` : ''].filter(Boolean).join(' ') || 'Those orders could not be fulfilled.');
       router.refresh();
     });
   }
@@ -73,13 +89,13 @@ export function OrdersTable({ rows }: { rows: OrderRow[] }) {
                 Print slips
               </a>
               <button type="button" onClick={fulfil} disabled={pending} className="btn btn-primary btn-sm">
-                {pending ? 'Fulfilling…' : 'Mark as fulfilled'}
+                {pending ? (couriersOn ? 'Booking…' : 'Fulfilling…') : couriersOn ? 'Book couriers' : 'Mark as fulfilled'}
               </button>
             </div>
           </>
         ) : (
           <>
-            <span className="text-[13px] text-graphite">{message || 'Select unfulfilled orders to fulfil them together.'}</span>
+            <span className="text-[13px] text-graphite">{message || (couriersOn ? 'Select unfulfilled orders to book them with their couriers together.' : 'Select unfulfilled orders to fulfil them together.')}</span>
             {selectable.length ? (
               <button type="button" onClick={() => setSelected(new Set(selectable.map((r) => r.id)))} className="btn btn-quiet btn-sm md:hidden">
                 Select all {selectable.length}
@@ -121,6 +137,7 @@ export function OrdersTable({ rows }: { rows: OrderRow[] }) {
                   <Chip tone={pay?.tone ?? 'neutral'}>{pay?.label ?? o.paymentStatus}</Chip>
                   <Chip tone={st?.tone ?? 'neutral'}>{st?.label ?? o.status}</Chip>
                   {o.openReturn ? <Chip tone="attention">Return open</Chip> : null}
+                  {o.courier ? <span className="text-[11px] text-graphite">{o.courier} ·</span> : null}
                   <span className="text-[11px] text-graphite">
                     {PAYMENT_LABELS[o.paymentType as PaymentType] ?? o.paymentType} · {o.items} {o.items === 1 ? 'item' : 'items'}
                   </span>
@@ -191,9 +208,12 @@ export function OrdersTable({ rows }: { rows: OrderRow[] }) {
                   </span>
                 </td>
                 <td>
-                  <span className="flex flex-wrap gap-1.5">
-                    <Chip tone={ORDER_STATUS[o.status]?.tone ?? 'neutral'}>{ORDER_STATUS[o.status]?.label ?? o.status}</Chip>
-                    {o.openReturn ? <Chip tone="attention">Return open</Chip> : null}
+                  <span className="flex flex-col items-start gap-1">
+                    <span className="flex flex-wrap gap-1.5">
+                      <Chip tone={ORDER_STATUS[o.status]?.tone ?? 'neutral'}>{ORDER_STATUS[o.status]?.label ?? o.status}</Chip>
+                      {o.openReturn ? <Chip tone="attention">Return open</Chip> : null}
+                    </span>
+                    {o.courier ? <span className="text-[11px] text-graphite">{o.courier}</span> : null}
                   </span>
                 </td>
                 <td className="num">{o.items}</td>

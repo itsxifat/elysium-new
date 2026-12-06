@@ -99,17 +99,27 @@ export function Empty({ children }: { children: React.ReactNode }) {
   return <p className="px-6 py-12 text-center text-[13px] text-graphite">{children}</p>;
 }
 
+/** A thin share bar. Only the row that leads is drawn in ink; the rest sit a step back in grey. */
+export function Bar({ pct, lead }: { pct: number; lead?: boolean }) {
+  return (
+    <span aria-hidden="true" className="block h-1.5 overflow-hidden rounded-full bg-mist">
+      <span className={cn('block h-full rounded-full', lead ? 'bg-ink' : 'bg-field')} style={{ width: `${Math.min(100, Math.max(0.5, pct))}%` }} />
+    </span>
+  );
+}
+
 /**
  * Ranked horizontal bars: a label, the value as text (so nothing depends on reading bar length),
- * and an ink bar on a mist track. Bars are anchored to the left baseline.
+ * and a bar on a mist track, anchored to the left. The largest row leads in ink.
  */
 export function BarList({ rows, empty = 'No data in this period yet.' }: { rows: { label: React.ReactNode; key: string; value: number; display: string; detail?: string }[]; empty?: string }) {
   const max = Math.max(0, ...rows.map((r) => r.value));
   if (!rows.length || max <= 0) return <p className="text-[13px] text-graphite">{empty}</p>;
+  const lead = rows.findIndex((r) => r.value === max);
   return (
     <ul className="flex flex-col gap-4">
-      {rows.map((r) => (
-        <li key={r.key} className="flex flex-col gap-[7px]">
+      {rows.map((r, i) => (
+        <li key={r.key} className="flex flex-col gap-2">
           <div className="flex justify-between gap-4 text-[12px]">
             <span className="min-w-0 truncate">{r.label}</span>
             <span className="tabular shrink-0">
@@ -117,9 +127,7 @@ export function BarList({ rows, empty = 'No data in this period yet.' }: { rows:
               {r.detail ? <span className="text-graphite"> · {r.detail}</span> : null}
             </span>
           </div>
-          <span aria-hidden="true" className="block h-2 overflow-hidden rounded-full bg-mist">
-            <span className="block h-full rounded-full bg-ink" style={{ width: `${Math.max(0.5, (r.value / max) * 100)}%` }} />
-          </span>
+          <Bar pct={(r.value / max) * 100} lead={i === lead} />
         </li>
       ))}
     </ul>

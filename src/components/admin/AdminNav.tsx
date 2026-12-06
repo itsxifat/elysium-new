@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import {
   AnalyticsIcon,
   CloseIcon,
+  CourierIcon,
   CustomersIcon,
   DashboardIcon,
   DiscountIcon,
@@ -16,6 +17,7 @@ import {
   PurchaseIcon,
   ReviewsIcon,
   SettingsIcon,
+  ShieldIcon,
   StorefrontIcon,
   SupplierIcon,
   TasksIcon,
@@ -43,6 +45,7 @@ export function AdminNav({ badges, user }: { badges: Badges; user: { name: strin
       label: 'Sales',
       items: [
         { href: '/admin/orders', label: 'Orders', icon: OrdersIcon, badge: badges.orders, urgent: true },
+        { href: '/admin/couriers', label: 'Couriers', icon: CourierIcon },
         { href: '/admin/discounts', label: 'Discounts', icon: DiscountIcon },
       ],
     },
@@ -52,6 +55,7 @@ export function AdminNav({ badges, user }: { badges: Badges; user: { name: strin
         { href: '/admin/customers', label: 'Contacts', icon: CustomersIcon },
         { href: '/admin/tasks', label: 'Follow-ups', icon: TasksIcon, badge: badges.tasks, urgent: true },
         { href: '/admin/reviews', label: 'Reviews', icon: ReviewsIcon, badge: badges.reviews, urgent: true },
+        { href: '/admin/fraud-check', label: 'Fraud check', icon: ShieldIcon },
       ],
     },
     {
@@ -67,9 +71,9 @@ export function AdminNav({ badges, user }: { badges: Badges; user: { name: strin
   ];
 
   return (
-    <nav aria-label="Admin" className="flex min-h-full flex-col gap-6 px-3 py-5 text-paper max-md:gap-0 max-md:py-0">
+    <nav aria-label="Admin" className="flex min-h-full flex-col gap-4 px-3 py-4 text-paper max-md:gap-0 max-md:py-0 short:gap-2 short:py-3">
       <div className="flex items-center justify-between max-md:h-14">
-        <Link href="/admin" className="flex min-h-11 items-center gap-3 px-2.5">
+        <Link href="/admin" className="flex min-h-11 items-center gap-3 px-2.5 short:min-h-9">
           <Mark tone="white" size={28} />
           <span className="flex flex-col gap-0.5">
             <span className="text-[14px] font-semibold tracking-[-0.01em]">Elysium</span>
@@ -96,13 +100,13 @@ export function AdminNav({ badges, user }: { badges: Badges; user: { name: strin
       <div
         id="admin-sections"
         className={cn(
-          'flex flex-1 flex-col gap-6 max-md:max-h-[calc(100dvh-56px)] max-md:overflow-y-auto max-md:overscroll-contain max-md:pt-2 max-md:pb-5',
+          'flex flex-1 flex-col gap-4 max-md:max-h-[calc(100dvh-56px)] max-md:gap-6 max-md:overflow-y-auto max-md:overscroll-contain max-md:pt-2 max-md:pb-5 short:gap-2.5',
           !open && 'max-md:hidden',
         )}
       >
       {groups.map((g) => (
         <div key={g.label || 'main'} className="flex flex-col gap-0.5">
-          {g.label ? <span className="px-2.5 pb-1.5 text-[11px] text-[#8C8C8C]">{g.label}</span> : null}
+          {g.label ? <span className="px-2.5 pb-1.5 text-[11px] text-[#8C8C8C] short:pb-1">{g.label}</span> : null}
           {g.items.map((it) => {
             const current = 'exact' in it && it.exact ? pathname === it.href : pathname === it.href || pathname.startsWith(it.href + '/');
             const Icon = it.icon;
@@ -112,8 +116,9 @@ export function AdminNav({ badges, user }: { badges: Badges; user: { name: strin
                 key={it.href}
                 href={it.href}
                 aria-current={current ? 'page' : undefined}
+                // Desk: compact 32px rows (28px on short laptop screens) so every section fits. Phones keep 44px tap targets.
                 className={cn(
-                  'flex min-h-11 items-center gap-3 rounded-xl px-2.5 text-[13px] font-medium',
+                  'flex min-h-11 items-center gap-3 rounded-xl px-2.5 text-[13px] font-medium md:min-h-8 md:rounded-[10px] short:min-h-7',
                   current ? 'bg-paper text-ink' : 'text-[#D4D4D4] hover:bg-[#1F1F1F] hover:text-paper',
                 )}
               >
@@ -135,7 +140,8 @@ export function AdminNav({ badges, user }: { badges: Badges; user: { name: strin
           })}
         </div>
       ))}
-      <div className="mt-auto flex flex-col gap-0.5">
+      {/* Phones only: on wider screens these sit in the top bar. */}
+      <div className="mt-auto flex flex-col gap-0.5 md:hidden">
         <Link href="/" className="flex min-h-11 items-center gap-3 px-2.5 text-[13px] font-medium text-[#BDBDBD] hover:text-paper">
           <StorefrontIcon />
           View store

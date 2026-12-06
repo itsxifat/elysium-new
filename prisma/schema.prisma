@@ -369,6 +369,7 @@ model Order {
   items          OrderItem[]
   events         OrderEvent[]
   returns        ReturnRequest[]
+  shipments      Shipment[]
 
   @@index([createdAt])
   @@index([email])
@@ -517,19 +518,19 @@ model StoreSettings {
 // Home page hero slides, shown in `position` order. With no active slide, the home page falls
 // back to the single hero in StoreSettings. Edits refresh the home page through the settings tag.
 model HeroSlide {
-  id        String   @id @default(cuid())
-  position  Int      @default(0)
-  active    Boolean  @default(true)
-  eyebrow   String
-  title     String
-  body      String   @default("")
-  ctaLabel  String
-  ctaHref   String
-  image     String   @default("")
-  mobileImage String @default("") // tall (2:3) version for phones; empty uses the wide one
-  dark      Boolean  @default(false) // unused: slides are always light, so the header stays black. Kept so `db push` loses no data
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String   @id @default(cuid())
+  position    Int      @default(0)
+  active      Boolean  @default(true)
+  eyebrow     String
+  title       String
+  body        String   @default("")
+  ctaLabel    String
+  ctaHref     String
+  image       String   @default("")
+  mobileImage String   @default("") // tall (2:3) version for phones; empty uses the wide one
+  dark        Boolean  @default(false) // unused: slides are always light, so the header stays black. Kept so `db push` loses no data
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   @@index([active, position])
 }
@@ -558,6 +559,104 @@ model ProductDaily {
 
   @@id([day, productId])
   @@index([productId, day])
+}
+
+// ---------------------------------------------------------------- couriers
+
+/// A connected courier account: Steadfast, Pathao or CarryBee. Keys and passwords are encrypted
+/// at rest (src/lib/secrets.ts); the admin never sees them again after saving.
+model CourierAccount {
+  provider     String    @id // steadfast | pathao | carrybee
+  enabled      Boolean   @default(false)
+  sandbox      Boolean   @default(false)
+  secrets      String    @default("") // encrypted JSON: API keys and the merchant panel login
+  session      String    @default("") // encrypted JSON: cached tokens, cookies, city lists
+  storeId      String    @default("") // pickup store (Pathao, CarryBee)
+  storeName    String    @default("")
+  stores       Json? // pickup stores from the last connection test: [{ id, name, isDefault }]
+  secretsAt    DateTime  @default(now()) // when the keys last changed
+  webhookKey   String    @unique // secret part of the status webhook URL
+  checkedAt    DateTime?
+  checkOk      Boolean?
+  checkMessage String    @default("")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+/// Which courier carries which order. Rules are tried top to bottom; the first that matches wins,
+/// and its split shares the matching orders between couriers by percentage.
+model CourierRule {
+  id        String   @id @default(cuid())
+  name      String
+  position  Int      @default(0)
+  enabled   Boolean  @default(true)
+  zones     String[] @default([]) // dhaka | suburb | outside; empty = any
+  districts String[] @default([]) // empty = any
+  payments  String[] @default([]) // cod | prepaid; empty = any
+  methods   String[] @default([]) // standard | express; empty = any
+  minTotal  Int? // poisha
+  maxTotal  Int?
+  split     Json // [{ "courier": "steadfast", "share": 60 }, …]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt // a changed rule starts its split count afresh
+
+  @@index([position])
+}
+
+model CourierConfig {
+  id              Int       @id @default(1)
+  fallback        String    @default("") // courier for orders no rule matches; empty = book by hand
+  suburbDistricts String[]  @default(["Gazipur", "Narayanganj"])
+  suburbAreas     String[]  @default(["Savar", "Ashulia", "Dhamrai", "Keraniganj", "Nawabganj", "Dohar", "Tongi", "Hemayetpur", "Amin Bazar", "Ruhitpur"])
+  pieceGrams      Int       @default(500) // parcel weight per piece, for couriers that price by weight
+  bdCourierKey    String    @default("") // encrypted; optional BD Courier fraud-check API key
+  syncedAt        DateTime?
+  updatedAt       DateTime  @updatedAt
+}
+
+/// One booking of an order with a courier. An order normally has one; a cancelled booking stays
+/// as history (active = false) when the order is sent again.
+model Shipment {
+  id            String    @id @default(cuid())
+  orderId       String
+  order         Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  courier       String
+  ruleId        String?
+  reason        String    @default("") // why this courier: the rule, a split, or a person's choice
+  status        String    @default("booked") // booked | in_transit | hold | delivered | partial | returning | returned | cancelled
+  courierStatus String    @default("") // the courier's own wording
+  consignmentId String    @default("")
+  trackingCode  String    @default("")
+  invoice       String    @default("")
+  codAmount     Int       @default(0) // poisha
+  deliveryFee   Int?
+  collected     Int?
+  active        Boolean   @default(true)
+  author        String    @default("System")
+  pickedAt      DateTime?
+  syncedAt      DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([orderId])
+  @@index([courier, consignmentId])
+  @@index([ruleId, createdAt])
+  @@index([active, status])
+}
+
+/// Cached delivery history for a mobile number from one source (a courier, BD Courier or our own orders).
+model FraudCheck {
+  phone     String // +8801XXXXXXXXX
+  source    String // steadfast | pathao | carrybee | bdcourier
+  total     Int      @default(0)
+  delivered Int      @default(0)
+  cancelled Int      @default(0)
+  detail    Json?
+  error     String   @default("")
+  checkedAt DateTime @default(now())
+
+  @@id([phone, source])
+  @@index([checkedAt])
 }
 
 // Fixed-window counters for rate limiting, shared by every app instance.

@@ -9,34 +9,59 @@ import { db } from '@/lib/db';
 import { formatMoney, parseMoney } from '@/lib/money';
 import { moveStock } from '@/lib/inventory';
 import { restockOrder } from '@/lib/orders';
+import type { Courier } from '@/lib/courier-meta';
+import { enabledCouriers } from '@/lib/couriers/routing';
+import { bookOrder } from '@/lib/couriers/shipments';
 import type { FormState } from '@/lib/validation';
 
 const id = z.string().min(10).max(40).regex(/^[a-z0-9]+$/);
 const ids = z.array(id).min(1).max(200);
 
-/** Placeholder consignment id until a courier integration (Pathao, Steadfast, RedX…) supplies the real one. */
+/** Placeholder consignment id for orders sent without a connected courier (own rider, walk-in pickup). */
 function tracking() {
   return `EL${Array.from({ length: 10 }, () => '0123456789'[randomInt(10)]).join('')}`;
 }
 
-export async function fulfilOrders(orderIds: string[]): Promise<{ ok: boolean; count: number }> {
+export type FulfilResult = { ok: boolean; count: number; booked: Partial<Record<Courier, number>>; failed: string[] };
+
+/**
+ * Fulfils unfulfilled orders. With couriers switched on, each order is booked with the courier its
+ * routing rule picks and takes the real consignment number; any that can't be booked stay unfulfilled
+ * and are listed in failed. mode 'manual' (or no courier switched on) fulfils without a courier.
+ */
+export async function fulfilOrders(orderIds: string[], mode: 'auto' | 'manual' = 'auto'): Promise<FulfilResult> {
   const admin = await requireAdmin();
   const parsed = ids.safeParse(orderIds);
-  if (!parsed.success) return { ok: false, count: 0 };
-  const orders = await db.order.findMany({ where: { id: { in: parsed.data }, status: 'unfulfilled' }, select: { id: true, trackingNumber: true } });
+  const none: FulfilResult = { ok: false, count: 0, booked: {}, failed: [] };
+  if (!parsed.success) return none;
+  const orders = await db.order.findMany({ where: { id: { in: parsed.data }, status: 'unfulfilled' }, select: { id: true, trackingNumber: true }, orderBy: { createdAt: 'asc' } });
+
+  if (mode === 'auto' && (await enabledCouriers()).size) {
+    const out: FulfilResult = { ok: true, count: 0, booked: {}, failed: [] };
+    // One at a time, oldest first, so percentage splits count each booking before the next.
+    for (const o of orders) {
+      const r = await bookOrder(o.id, 'auto', admin.name);
+      if (r.ok) {
+        out.count++;
+        out.booked[r.courier] = (out.booked[r.courier] ?? 0) + 1;
+      } else out.failed.push(r.message);
+    }
+    refresh();
+    return out;
+  }
+
   const now = new Date();
   await db.$transaction(
     orders.flatMap((o) => {
       const t = o.trackingNumber || tracking();
       return [
         db.order.update({ where: { id: o.id }, data: { status: 'fulfilled', fulfilledAt: now, trackingNumber: t } }),
-        db.orderEvent.create({ data: { orderId: o.id, kind: 'fulfilled', author: admin.name, message: `Handed to the courier · consignment ${t}` } }),
-        db.orderEvent.create({ data: { orderId: o.id, kind: 'sms', message: 'Dispatch SMS with the tracking link sent to the customer' } }),
+        db.orderEvent.create({ data: { orderId: o.id, kind: 'fulfilled', author: admin.name, message: `Fulfilled without a courier booking · reference ${t}` } }),
       ];
     }),
   );
   refresh();
-  return { ok: true, count: orders.length };
+  return { ok: true, count: orders.length, booked: {}, failed: [] };
 }
 
 export async function markDelivered(orderId: string) {
