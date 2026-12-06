@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ChatIcon, MailIcon, PhoneIcon, ReturnIcon, RulerIcon, TruckIcon } from '@/components/icons';
+import { ChatIcon, MailIcon, PhoneIcon, ReturnIcon, RulerIcon, TruckIcon, WhatsAppIcon } from '@/components/icons';
+import { whatsappLink } from '@/lib/bd';
 import { formatMoney } from '@/lib/money';
 import { getSettings } from '@/lib/settings';
 import { jsonLd } from '@/lib/utils';
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 
 export default async function HelpPage() {
   const s = await getSettings();
-  const email = s.careEmail || 'care@elysium.example';
+  const email = s.careEmail.trim(); // shown only when set in Settings: never a made-up address
   const payments = [s.codEnabled && 'cash on delivery', s.bkashEnabled && 'bKash', s.nagadEnabled && 'Nagad', s.cardEnabled && 'Visa, Mastercard and Amex cards'].filter(Boolean).join(', ');
   const sections: { id: string; title: string; icon: React.ReactNode; faqs: { q: string; a: string }[] }[] = [
     {
@@ -147,15 +148,25 @@ export default async function HelpPage() {
             </h2>
             <p className="text-[14px] leading-relaxed text-body">{s.careHours}. We reply to every message within one working day.</p>
             <ul className="flex flex-col gap-4 text-[14px]">
-              <li className="flex items-center gap-3">
-                <MailIcon />
-                <a href={`mailto:${email}`} className="underline underline-offset-4">
-                  {email}
-                </a>
-              </li>
+              {email ? (
+                <li className="flex items-center gap-3">
+                  <MailIcon className="shrink-0" />
+                  <a href={`mailto:${email}`} className="break-all underline underline-offset-4">
+                    {email}
+                  </a>
+                </li>
+              ) : null}
+              {whatsappLink(s.carePhone) ? (
+                <li className="flex items-center gap-3">
+                  <WhatsAppIcon className="shrink-0" />
+                  <a href={whatsappLink(s.carePhone)!} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                    Message us on WhatsApp
+                  </a>
+                </li>
+              ) : null}
               {s.carePhone ? (
                 <li className="flex items-center gap-3">
-                  <PhoneIcon />
+                  <PhoneIcon className="shrink-0" />
                   <a href={`tel:${s.carePhone.replace(/[^\d+]/g, '')}`} className="underline underline-offset-4">
                     {s.carePhone}
                   </a>

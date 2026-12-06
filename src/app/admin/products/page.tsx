@@ -98,31 +98,31 @@ export default async function ProductsPage({ searchParams }: Props) {
       />
       <section className="card min-w-0" aria-label="Product list">
         <Tabs items={TABS.map((t) => ({ href: link({ status: t.id === 'all' ? undefined : t.id, page: 1 }), label: t.label, count: counts[t.id] ?? 0, current: t.id === tab }))} />
-        <form role="search" className="flex flex-wrap items-end gap-3 border-b border-panel px-6 py-3">
+        <form role="search" className="flex flex-wrap items-end gap-3 border-b border-panel px-6 py-3 max-md:gap-2.5 max-md:px-[18px]">
           {tab !== 'all' ? <input type="hidden" name="status" value={tab} /> : null}
-          <div className="relative max-w-[340px] flex-[1_1_240px]">
+          <div className="relative max-w-[340px] flex-[1_1_200px] max-md:max-w-none max-md:basis-full">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-graphite" size={14} />
             <label htmlFor="product-q" className="sr-only">
               Search products
             </label>
-            <input id="product-q" name="q" type="search" defaultValue={q} placeholder="Name, SKU or tag" className="field field-sm h-10 pl-9 text-[13px]" />
+            <input id="product-q" name="q" type="search" defaultValue={q} placeholder="Name, SKU or tag" className="field field-sm h-10 pl-9 text-[13px] max-md:text-[16px]" />
           </div>
-          <div>
+          <div className="max-md:min-w-0 max-md:flex-1">
             <label htmlFor="product-cat" className="sr-only">
               Category
             </label>
-            <select id="product-cat" name="category" defaultValue={category ?? ''} className="field field-sm h-10 w-[170px] text-[13px]">
+            <select id="product-cat" name="category" defaultValue={category ?? ''} className="field field-sm h-10 w-[170px] text-[13px] max-md:w-full">
               <option value="">All categories</option>
               {CATEGORIES.map((c) => (
                 <option key={c.id}>{c.label}</option>
               ))}
             </select>
           </div>
-          <div>
+          <div className="max-md:min-w-0 max-md:flex-1">
             <label htmlFor="product-sort" className="sr-only">
               Sort
             </label>
-            <select id="product-sort" name="sort" defaultValue={sort.id} className="field field-sm h-10 w-[180px] text-[13px]">
+            <select id="product-sort" name="sort" defaultValue={sort.id} className="field field-sm h-10 w-[180px] text-[13px] max-md:w-full">
               {SORTS.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.label}

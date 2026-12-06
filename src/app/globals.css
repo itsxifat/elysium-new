@@ -590,6 +590,129 @@
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
+  /* Admin on phones: less padding in cards and tables, so a narrow screen shows the data. The
+     busiest lists (orders, contacts, products, stock) switch to cards of their own below md. */
+  @media (max-width: 760px) {
+    #admin-main .card-pad {
+      padding: 18px;
+    }
+    #admin-main .card-head {
+      padding: 18px 18px 0;
+    }
+    #admin-main .card-head + .card-pad {
+      padding-top: 14px;
+    }
+    #admin-main .table th,
+    #admin-main .table td {
+      padding-inline: 12px;
+    }
+    #admin-main .table th:first-child,
+    #admin-main .table td:first-child {
+      padding-left: 18px;
+    }
+    #admin-main .table th:last-child,
+    #admin-main .table td:last-child {
+      padding-right: 18px;
+    }
+    /* Product variants: each row becomes two lines (colour, size, remove / SKU, stock), with
+       small labels, so stock is never off the edge of the screen. */
+    #admin-main .vtable thead {
+      display: none;
+    }
+    #admin-main .vtable,
+    #admin-main .vtable tbody {
+      display: block;
+    }
+    #admin-main .vtable tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 76px 36px;
+      grid-template-areas: 'colour size remove' 'sku stock stock';
+      gap: 10px;
+      padding: 14px 18px;
+      border-bottom: 1px solid #f3f1ed;
+    }
+    #admin-main .vtable tr:last-child {
+      border-bottom: 0;
+    }
+    #admin-main .vtable td,
+    #admin-main .vtable td:first-child,
+    #admin-main .vtable td:last-child {
+      display: block;
+      height: auto;
+      padding: 0;
+      border: 0;
+      text-align: left;
+    }
+    #admin-main .vtable tbody tr:hover td {
+      background: transparent;
+    }
+    #admin-main .vtable td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 4px;
+      color: var(--color-graphite);
+      font-size: 11px;
+    }
+    #admin-main .vtable .vt-colour {
+      grid-area: colour;
+    }
+    #admin-main .vtable .vt-size {
+      grid-area: size;
+    }
+    #admin-main .vtable .vt-sku {
+      grid-area: sku;
+    }
+    #admin-main .vtable .vt-stock {
+      grid-area: stock;
+    }
+    #admin-main .vtable .vt-remove {
+      grid-area: remove;
+      align-self: end;
+      width: auto;
+    }
+
+    /* Item tables (purchase order lines): the item across the top, its numbers below it in
+       labelled columns, so quantity and cost inputs never sit off the right edge. */
+    #admin-main .rtable thead {
+      display: none;
+    }
+    #admin-main .rtable,
+    #admin-main .rtable tbody {
+      display: block;
+    }
+    #admin-main .rtable tr {
+      display: grid;
+      grid-template-columns: repeat(var(--rt-cols, 3), minmax(0, 1fr));
+      gap: 10px 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid #f3f1ed;
+    }
+    #admin-main .rtable tr:last-child {
+      border-bottom: 0;
+    }
+    #admin-main .rtable td,
+    #admin-main .rtable td:first-child,
+    #admin-main .rtable td:last-child {
+      display: block;
+      height: auto;
+      padding: 0;
+      border: 0;
+      text-align: left;
+    }
+    #admin-main .rtable td:first-child {
+      grid-column: 1 / -1;
+    }
+    #admin-main .rtable tbody tr:hover td {
+      background: transparent;
+    }
+    #admin-main .rtable td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 4px;
+      color: var(--color-graphite);
+      font-size: 11px;
+    }
+  }
 
   /* Studio placeholders for imagery */
   .ph {

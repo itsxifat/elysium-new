@@ -77,19 +77,19 @@ export default async function ReviewsPage({ searchParams }: Props) {
       <div className="flex flex-wrap items-start gap-4">
         <section className="card min-w-0 flex-[2_1_600px]" aria-label="Review queue">
           <Tabs items={TABS.map((t) => ({ href: link({ status: t.id === 'pending' ? undefined : t.id, page: 1 }), label: t.label, count: counts[t.id] ?? 0, current: t.id === tab }))} />
-          <form role="search" className="flex flex-wrap items-center gap-3 border-b border-panel px-6 py-3">
+          <form role="search" className="flex flex-wrap items-center gap-3 border-b border-panel px-6 py-3 max-md:gap-2.5 max-md:px-[18px]">
             {tab !== 'pending' ? <input type="hidden" name="status" value={tab} /> : null}
-            <div className="relative max-w-[340px] flex-[1_1_240px]">
+            <div className="relative max-w-[340px] flex-[1_1_200px] max-md:max-w-none max-md:basis-full">
               <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-graphite" size={14} />
               <label htmlFor="rev-q" className="sr-only">
                 Search reviews
               </label>
-              <input id="rev-q" name="q" type="search" defaultValue={q} placeholder="Product, author or text" className="field field-sm h-10 pl-9 text-[13px]" />
+              <input id="rev-q" name="q" type="search" defaultValue={q} placeholder="Product, author or text" className="field field-sm h-10 pl-9 text-[13px] max-md:text-[16px]" />
             </div>
             <label htmlFor="rev-rating" className="sr-only">
               Rating
             </label>
-            <select id="rev-rating" name="rating" defaultValue={rating ?? ''} className="field field-sm h-10 w-[140px] text-[13px]">
+            <select id="rev-rating" name="rating" defaultValue={rating ?? ''} className="field field-sm h-10 w-[140px] text-[13px] max-md:w-auto max-md:min-w-0 max-md:flex-1">
               <option value="">Any rating</option>
               {[5, 4, 3, 2, 1].map((n) => (
                 <option key={n} value={n}>

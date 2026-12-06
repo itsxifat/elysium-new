@@ -275,3 +275,9 @@ export const WhatsAppIcon = (p: P) => (
     <path d="M6 5.5c0 2.5 2 4.5 4.5 4.5l.8-1.2-1.4-.7-.6.6c-.8-.3-1.5-1-1.8-1.8l.6-.6-.7-1.4z" />
   </Svg>
 );
+export const PrinterIcon = (p: P) => (
+  <Svg viewBox="0 0 16 16" {...p}>
+    <path d="M4.5 6V1.5h7V6M4.5 12H2.5V6.5h11V12h-2" />
+    <path d="M4.5 9.5h7v5h-7z" />
+  </Svg>
+);

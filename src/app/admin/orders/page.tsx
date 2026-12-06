@@ -90,14 +90,14 @@ export default async function OrdersPage({ searchParams }: Props) {
       />
       <section className="card min-w-0" aria-label="Order list">
         <Tabs items={TABS.map((t) => ({ href: link({ status: t.id === 'all' ? undefined : t.id, page: 1 }), label: t.label, count: counts[t.id] ?? 0, current: t.id === tab }))} />
-        <form role="search" className="flex flex-wrap items-center gap-3 border-b border-panel px-6 py-3">
+        <form role="search" className="flex flex-wrap items-center gap-3 border-b border-panel px-6 py-3 max-md:gap-2.5 max-md:px-[18px]">
           {tab !== 'all' ? <input type="hidden" name="status" value={tab} /> : null}
-          <div className="relative max-w-[380px] flex-[1_1_260px]">
+          <div className="relative max-w-[380px] flex-[1_1_200px] max-md:max-w-none">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-graphite" size={14} />
             <label htmlFor="order-q" className="sr-only">
               Search orders
             </label>
-            <input id="order-q" name="q" type="search" defaultValue={q} placeholder="Order, name, email, mobile, district or consignment" className="field field-sm h-10 pl-9 text-[13px]" />
+            <input id="order-q" name="q" type="search" defaultValue={q} placeholder="Order, name, email, mobile, district or consignment" className="field field-sm h-10 pl-9 text-[13px] max-md:text-[16px]" />
           </div>
           <button type="submit" className="btn btn-secondary btn-sm">
             Search

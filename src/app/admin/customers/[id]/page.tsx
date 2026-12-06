@@ -118,7 +118,7 @@ export default async function ContactPage({ params }: Props) {
         </div>
       </div>
 
-      <section aria-label="Customer value" className="grid grid-cols-[repeat(auto-fit,minmax(min(180px,100%),1fr))] gap-4">
+      <section aria-label="Customer value" className="grid grid-cols-[repeat(auto-fit,minmax(min(180px,100%),1fr))] gap-4 max-md:grid-cols-2 max-md:gap-3">
         <Kpi label="Lifetime spend" value={formatMoney(Math.round(s.spend))} hint="Net of refunds" />
         <Kpi label="Orders" value={String(s.orders)} hint={s.orders ? `Average ${formatTaka(s.spend / s.orders)}` : 'No orders yet'} />
         <Kpi label="Last order" value={daysSince == null ? '—' : daysSince === 0 ? 'Today' : `${daysSince}d ago`} hint={last ? formatDate(last.createdAt) : undefined} />
@@ -170,7 +170,32 @@ export default async function ContactPage({ params }: Props) {
 
           <Card title={`Orders · ${contact.orders.length}`} pad={false}>
             {contact.orders.length ? (
-              <div className="overflow-x-auto">
+              <>
+              <ul className="md:hidden">
+                {contact.orders.slice(0, 20).map((o) => (
+                  <li key={o.id} className="relative flex flex-col gap-1.5 border-b border-[#f3f1ed] px-[18px] py-3.5 last:border-b-0">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <Link href={`/admin/orders/${o.number}`} className="tabular text-[14px] font-medium after:absolute after:inset-0">
+                        {o.number}
+                      </Link>
+                      <span className="tabular text-[14px]">{formatMoney(o.total - o.refundedTotal)}</span>
+                    </div>
+                    <span className="text-[12px] text-graphite">
+                      {formatDate(o.createdAt)} ·{' '}
+                      {plural(
+                        o.items.reduce((n, i) => n + i.quantity, 0),
+                        'item',
+                      )}{' '}
+                      · {PAYMENT_LABELS[o.paymentType as PaymentType] ?? o.paymentType}
+                    </span>
+                    <span className="flex flex-wrap gap-1.5">
+                      <Chip tone={PAYMENT_STATUS[o.paymentStatus]?.tone ?? 'neutral'}>{PAYMENT_STATUS[o.paymentStatus]?.label ?? o.paymentStatus}</Chip>
+                      <Chip tone={ORDER_STATUS[o.status]?.tone ?? 'neutral'}>{ORDER_STATUS[o.status]?.label ?? o.status}</Chip>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <div className="overflow-x-auto max-md:hidden">
                 <table className="table">
                   <thead>
                     <tr>
@@ -214,6 +239,7 @@ export default async function ContactPage({ params }: Props) {
                   </tbody>
                 </table>
               </div>
+              </>
             ) : (
               <p className="px-6 py-8 text-[13px] text-graphite">No orders yet.</p>
             )}

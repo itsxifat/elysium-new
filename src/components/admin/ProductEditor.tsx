@@ -204,7 +204,7 @@ export function ProductEditor({
       <input type="hidden" name="variants" value={JSON.stringify(variants.map(({ key: _k, ...v }) => ({ ...v, stock: Number(v.stock) || 0, stockWas: v.stockWas ?? 0 })))} />
       <input type="hidden" name="images" value={JSON.stringify(images.map(({ key: _k, ...i }) => i))} />
 
-      <div className="sticky top-0 z-20 -mx-[clamp(16px,2.2vw,32px)] -mt-[clamp(16px,2.2vw,32px)] flex flex-col gap-3 border-b border-panel bg-bone/95 px-[clamp(16px,2.2vw,32px)] pt-[clamp(16px,2.2vw,32px)] pb-4 backdrop-blur">
+      <div className="sticky top-0 z-20 max-md:top-14 -mx-[clamp(16px,2.2vw,32px)] -mt-[clamp(16px,2.2vw,32px)] flex flex-col gap-3 border-b border-panel bg-bone/95 px-[clamp(16px,2.2vw,32px)] pt-[clamp(16px,2.2vw,32px)] pb-4 backdrop-blur">
         <Breadcrumbs items={[{ label: 'Products', href: '/admin/products' }, { label: product ? product.name : 'New product' }]} />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
@@ -306,7 +306,7 @@ export function ProductEditor({
               ) : null}
               {e.images ? <p className="error-text mb-4">{e.images}</p> : null}
               {images.length ? (
-                <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4">
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4 max-md:grid-cols-2 max-md:gap-3">
                   {images.map((im, i) => (
                     <li key={im.key} className="flex flex-col gap-2">
                       <div className="relative">
@@ -400,7 +400,7 @@ export function ProductEditor({
             ) : null}
             {variants.length ? (
               <div className="overflow-x-auto">
-                <table className="table">
+                <table className="table vtable">
                   <thead>
                     <tr>
                       <th scope="col">Colour</th>
@@ -417,7 +417,7 @@ export function ProductEditor({
                   <tbody>
                     {variants.map((v, i) => (
                       <tr key={v.key}>
-                        <td>
+                        <td data-label="Colour" className="vt-colour">
                           <span className="flex items-center gap-2.5">
                             <label className="relative h-6 w-6 shrink-0 cursor-pointer" title="Change swatch">
                               <span className="sr-only">Swatch for {v.colour}</span>
@@ -437,11 +437,11 @@ export function ProductEditor({
                               value={v.colour}
                               maxLength={40}
                               onChange={(ev) => updateVariant(v.key, { colour: ev.target.value })}
-                              className="field field-sm w-[130px] text-[13px]"
+                              className="field field-sm w-[130px] text-[13px] max-md:w-full max-md:min-w-0 max-md:flex-1"
                             />
                           </span>
                         </td>
-                        <td>
+                        <td data-label="Size" className="vt-size">
                           <label className="sr-only" htmlFor={`${fid('vs')}-${i}`}>
                             Size, variant {i + 1}
                           </label>
@@ -450,10 +450,10 @@ export function ProductEditor({
                             value={v.size}
                             maxLength={20}
                             onChange={(ev) => updateVariant(v.key, { size: ev.target.value })}
-                            className="field field-sm w-[84px] text-[13px]"
+                            className="field field-sm w-[84px] text-[13px] max-md:w-full"
                           />
                         </td>
-                        <td>
+                        <td data-label="SKU" className="vt-sku">
                           <label className="sr-only" htmlFor={`${fid('vk')}-${i}`}>
                             SKU, variant {i + 1}
                           </label>
@@ -462,10 +462,10 @@ export function ProductEditor({
                             value={v.sku}
                             maxLength={40}
                             onChange={(ev) => updateVariant(v.key, { sku: ev.target.value.toUpperCase() })}
-                            className="field field-sm tabular w-[190px] text-[12px] uppercase"
+                            className="field field-sm tabular w-[190px] text-[12px] uppercase max-md:w-full"
                           />
                         </td>
-                        <td className="num">
+                        <td data-label="Stock" className="num vt-stock">
                           <label className="sr-only" htmlFor={`${fid('vq')}-${i}`}>
                             Stock, {v.colour} {v.size}
                           </label>
@@ -477,10 +477,10 @@ export function ProductEditor({
                             inputMode="numeric"
                             value={v.stock}
                             onChange={(ev) => updateVariant(v.key, { stock: Math.max(0, Math.floor(Number(ev.target.value) || 0)) })}
-                            className={cn('field field-sm tabular w-[84px] text-right text-[13px]', v.stock === 0 && 'text-critical')}
+                            className={cn('field field-sm tabular w-[84px] text-right text-[13px] max-md:w-full', v.stock === 0 && 'text-critical')}
                           />
                         </td>
-                        <td className="w-12">
+                        <td className="vt-remove w-12">
                           <button
                             type="button"
                             className="icon-btn h-9 w-9"
@@ -707,7 +707,7 @@ export function ProductEditor({
                 </label>
                 <div className="relative">
                   <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[14px] text-graphite">
-                    $
+                    ৳
                   </span>
                   <input
                     id={fid(k)}

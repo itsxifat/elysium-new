@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client';
 import Link from 'next/link';
 import { Empty, Kpi, PageHeader, Pager, Tabs } from '@/components/admin/ui';
-import { DownloadIcon, SearchIcon, WhatsAppIcon } from '@/components/icons';
+import { DownloadIcon, PhoneIcon, SearchIcon, WhatsAppIcon } from '@/components/icons';
 import { Chip } from '@/components/ui';
 import { requireAdmin } from '@/lib/auth';
 import { formatBdMobile, whatsappLink } from '@/lib/bd';
@@ -117,7 +117,7 @@ export default async function ContactsPage({ searchParams }: Props) {
         }
       />
 
-      <section aria-label="Contact summary" className="grid grid-cols-[repeat(auto-fit,minmax(min(190px,100%),1fr))] gap-4">
+      <section aria-label="Contact summary" className="grid grid-cols-[repeat(auto-fit,minmax(min(190px,100%),1fr))] gap-4 max-md:grid-cols-2 max-md:gap-3">
         <Kpi label="Contacts" value={t.contacts.toLocaleString('en-IN')} hint={`${t.customers.toLocaleString('en-IN')} have ordered`} />
         <Kpi label="Repeat customers" value={t.customers ? `${((t.repeaters / t.customers) * 100).toFixed(1)}%` : '—'} hint={`${t.repeaters.toLocaleString('en-IN')} ordered twice or more`} />
         <Kpi label="Average lifetime value" value={formatTaka(t.customers ? t.spend / t.customers : 0)} hint="Net spend per customer" />
@@ -136,19 +136,19 @@ export default async function ContactsPage({ searchParams }: Props) {
             <span className="font-medium">{current.rule}.</span> <span className="text-graphite">Suggested: {current.action}</span>
           </p>
         ) : null}
-        <form role="search" className="flex flex-wrap items-center gap-3 border-b border-panel px-6 py-3">
+        <form role="search" className="flex flex-wrap items-center gap-3 border-b border-panel px-6 py-3 max-md:gap-2.5 max-md:px-[18px]">
           {segment ? <input type="hidden" name="segment" value={segment} /> : null}
-          <div className="relative max-w-[340px] flex-[1_1_240px]">
+          <div className="relative max-w-[340px] flex-[1_1_200px] max-md:max-w-none max-md:basis-full">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-graphite" size={14} />
             <label htmlFor="ct-q" className="sr-only">
               Search contacts
             </label>
-            <input id="ct-q" name="q" type="search" defaultValue={q} placeholder="Name, email or mobile" className="field field-sm h-10 pl-9 text-[13px]" />
+            <input id="ct-q" name="q" type="search" defaultValue={q} placeholder="Name, email or mobile" className="field field-sm h-10 pl-9 text-[13px] max-md:text-[16px]" />
           </div>
           <label htmlFor="ct-tag" className="sr-only">
             Tag
           </label>
-          <select id="ct-tag" name="tag" defaultValue={tag} className="field field-sm h-10 w-auto text-[13px]">
+          <select id="ct-tag" name="tag" defaultValue={tag} className="field field-sm h-10 w-auto text-[13px] max-md:w-auto max-md:min-w-0 max-md:flex-1">
             <option value="">Any tag</option>
             {tags.map((x) => (
               <option key={x.tag} value={x.tag}>
@@ -159,7 +159,7 @@ export default async function ContactsPage({ searchParams }: Props) {
           <label htmlFor="ct-sort" className="sr-only">
             Sort
           </label>
-          <select id="ct-sort" name="sort" defaultValue={sort.id} className="field field-sm h-10 w-auto text-[13px]">
+          <select id="ct-sort" name="sort" defaultValue={sort.id} className="field field-sm h-10 w-auto text-[13px] max-md:w-auto max-md:min-w-0 max-md:flex-1">
             {SORTS.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.label}
@@ -171,7 +171,47 @@ export default async function ContactsPage({ searchParams }: Props) {
           </button>
         </form>
         {rows.length ? (
-          <div className="overflow-x-auto">
+          <>
+          {/* Phones: a card per contact, with call and WhatsApp a thumb away for follow-ups. */}
+          <ul className="md:hidden">
+            {rows.map((r) => {
+              const wa = r.phone ? whatsappLink(r.phone) : null;
+              return (
+                <li key={r.id} className="relative flex items-start gap-3 border-b border-[#f3f1ed] px-[18px] py-3.5 last:border-b-0">
+                  <span aria-hidden="true" className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-mist text-[11px] font-semibold">
+                    {initials(r.name || r.email)}
+                  </span>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <Link href={`/admin/customers/${r.id}`} className="truncate text-[14px] font-medium after:absolute after:inset-0">
+                        {r.name || r.email}
+                      </Link>
+                      <span className="tabular shrink-0 text-[14px] font-medium">{formatMoney(Math.round(r.spend))}</span>
+                    </div>
+                    <span className="truncate text-[12px] text-graphite">
+                      {[r.district, `${r.orders} ${r.orders === 1 ? 'order' : 'orders'}`, r.last_order ? `last ${formatDate(r.last_order)}` : null].filter(Boolean).join(' · ')}
+                    </span>
+                    <div className="mt-1 flex items-center justify-between gap-3">
+                      <Chip tone={SEGMENT_TONE[r.segment]}>{SEGMENT_LABEL[r.segment]}</Chip>
+                      {r.phone ? (
+                        <span className="relative z-10 flex gap-1.5">
+                          <a href={`tel:${r.phone}`} aria-label={`Call ${r.name || 'contact'}`} className="grid h-10 w-10 place-items-center rounded-full bg-bone">
+                            <PhoneIcon />
+                          </a>
+                          {wa ? (
+                            <a href={wa} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${r.name || 'contact'}`} className="grid h-10 w-10 place-items-center rounded-full bg-bone">
+                              <WhatsAppIcon />
+                            </a>
+                          ) : null}
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="overflow-x-auto max-md:hidden">
             <table className="table">
               <thead>
                 <tr>
@@ -195,7 +235,7 @@ export default async function ContactsPage({ searchParams }: Props) {
                     <tr key={r.id}>
                       <td>
                         <Link href={`/admin/customers/${r.id}`} className="flex items-center gap-3">
-                          <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center bg-mist text-[11px] font-semibold">
+                          <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-mist text-[11px] font-semibold">
                             {initials(r.name || r.email)}
                           </span>
                           <span className="flex min-w-0 flex-col">
@@ -236,6 +276,7 @@ export default async function ContactsPage({ searchParams }: Props) {
               </tbody>
             </table>
           </div>
+          </>
         ) : (
           <Empty>{q || tag ? 'No contacts match.' : 'No contacts in this segment yet.'}</Empty>
         )}

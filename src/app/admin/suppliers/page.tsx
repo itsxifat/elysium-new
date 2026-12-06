@@ -46,7 +46,7 @@ export default async function SuppliersPage({ searchParams }: Props) {
                 title={s.name}
                 note={[s.contactName, s.phone ? formatBdMobile(s.phone) : '', s.email].filter(Boolean).join(' · ') || undefined}
                 action={
-                  <Link href={editing ? '/admin/suppliers' : `/admin/suppliers?edit=${s.id}`} className="text-[12px] underline underline-offset-4">
+                  <Link href={editing ? '/admin/suppliers' : `/admin/suppliers?edit=${s.id}`} className="btn btn-quiet btn-sm shrink-0" aria-label={`${editing ? 'Close' : 'Edit'} ${s.name}`}>
                     {editing ? 'Close' : 'Edit'}
                   </Link>
                 }

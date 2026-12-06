@@ -65,13 +65,13 @@ export default async function AdminSearch({ searchParams }: Props) {
           <ul>
             {orders.map((o) => (
               <li key={o.id} className="border-b border-hairline last:border-b-0">
-                <Link href={`/admin/orders/${o.number}`} className="flex min-h-14 flex-wrap items-center justify-between gap-3 px-6 py-3 hover:bg-faint">
-                  <span className="flex items-center gap-3 text-[13px]">
+                <Link href={`/admin/orders/${o.number}`} className="flex min-h-14 flex-wrap items-center justify-between gap-3 px-6 py-3 hover:bg-faint max-md:flex-nowrap max-md:items-start max-md:px-[18px]">
+                  <span className="flex min-w-0 items-center gap-3 text-[13px] max-md:flex-col max-md:items-start max-md:gap-0.5">
                     <span className="font-medium">{o.number}</span>
                     <span>{o.shipName}</span>
                     <span className="text-graphite">{formatDate(o.createdAt)}</span>
                   </span>
-                  <span className="flex items-center gap-3">
+                  <span className="flex shrink-0 items-center gap-3 max-md:flex-col-reverse max-md:items-end max-md:gap-1.5">
                     <Chip tone={ORDER_STATUS[o.status]?.tone ?? 'neutral'}>{ORDER_STATUS[o.status]?.label ?? o.status}</Chip>
                     <span className="tabular text-[13px]">{formatMoney(o.total)}</span>
                   </span>
@@ -86,12 +86,12 @@ export default async function AdminSearch({ searchParams }: Props) {
           <ul>
             {products.map((p) => (
               <li key={p.id} className="border-b border-hairline last:border-b-0">
-                <Link href={`/admin/products/${p.id}`} className="flex min-h-14 flex-wrap items-center justify-between gap-3 px-6 py-3 hover:bg-faint">
-                  <span className="flex items-center gap-3 text-[13px]">
+                <Link href={`/admin/products/${p.id}`} className="flex min-h-14 flex-wrap items-center justify-between gap-3 px-6 py-3 hover:bg-faint max-md:flex-nowrap max-md:items-start max-md:px-[18px]">
+                  <span className="flex min-w-0 items-center gap-3 text-[13px] max-md:flex-col max-md:items-start max-md:gap-0.5">
                     <span className="font-medium">{p.name}</span>
                     <span className="tabular text-graphite">{p.sku}</span>
                   </span>
-                  <span className="flex items-center gap-3">
+                  <span className="flex shrink-0 items-center gap-3 max-md:flex-col-reverse max-md:items-end max-md:gap-1.5">
                     <Chip tone={PRODUCT_STATUS[p.status]?.tone ?? 'neutral'}>{PRODUCT_STATUS[p.status]?.label ?? p.status}</Chip>
                     <span className="tabular text-[13px]">{formatMoney(p.price)}</span>
                   </span>
@@ -106,13 +106,13 @@ export default async function AdminSearch({ searchParams }: Props) {
           <ul>
             {customers.map((c) => (
               <li key={c.id} className="border-b border-hairline last:border-b-0">
-                <Link href={`/admin/customers/${c.id}`} className="flex min-h-14 flex-wrap items-center justify-between gap-3 px-6 py-3 hover:bg-faint">
-                  <span className="flex items-center gap-3 text-[13px]">
+                <Link href={`/admin/customers/${c.id}`} className="flex min-h-14 flex-wrap items-center justify-between gap-3 px-6 py-3 hover:bg-faint max-md:flex-nowrap max-md:items-start max-md:px-[18px]">
+                  <span className="flex min-w-0 items-center gap-3 text-[13px] max-md:flex-col max-md:items-start max-md:gap-0.5">
                     <span className="font-medium">{c.name || c.email}</span>
-                    <span className="text-graphite">{c.email}</span>
+                    <span className="break-all text-graphite">{c.email}</span>
                     {c.phone ? <span className="tabular text-graphite">{formatBdMobile(c.phone)}</span> : null}
                   </span>
-                  <span className="text-[12px] text-graphite">Since {formatDate(c.createdAt)}</span>
+                  <span className="shrink-0 text-[12px] text-graphite">Since {formatDate(c.createdAt)}</span>
                 </Link>
               </li>
             ))}

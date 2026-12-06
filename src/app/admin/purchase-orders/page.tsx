@@ -50,7 +50,7 @@ export default async function PurchaseOrdersPage({ searchParams }: Props) {
         }
       />
       {tab.id === 'open' ? (
-        <section aria-label="Open orders summary" className="grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-4">
+        <section aria-label="Open orders summary" className="grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-4 max-md:grid-cols-2 max-md:gap-3">
           <Kpi label="Open purchase orders" value={String(orders.length)} hint={`${orders.filter((o) => o.status === 'draft').length} still drafts`} />
           <Kpi label="Value still to arrive" value={formatMoney(openValue)} hint="At cost" />
           <Kpi label="Overdue" value={String(late)} hint="Past their expected date" />
@@ -59,7 +59,37 @@ export default async function PurchaseOrdersPage({ searchParams }: Props) {
       <section className="card min-w-0" aria-label="Purchase orders">
         <Tabs items={TABS.map((t) => ({ href: t.id === 'open' ? '/admin/purchase-orders' : `/admin/purchase-orders?status=${t.id}`, label: t.label, count: count(t.statuses), current: t.id === tab.id }))} />
         {orders.length ? (
-          <div className="overflow-x-auto">
+          <>
+          <ul className="md:hidden">
+            {orders.map((o) => {
+              const units = o.lines.reduce((n, l) => n + l.quantity, 0);
+              const received = o.lines.reduce((n, l) => n + l.received, 0);
+              const isLate = ['ordered', 'partial'].includes(o.status) && o.expectedAt && o.expectedAt.getTime() < now;
+              const st = PO_STATUS[o.status];
+              return (
+                <li key={o.id} className="relative flex flex-col gap-1.5 border-b border-[#f3f1ed] px-[18px] py-3.5 last:border-b-0">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <Link href={`/admin/purchase-orders/${o.number}`} className="text-[14px] font-medium after:absolute after:inset-0">
+                      {o.number}
+                    </Link>
+                    <span className="tabular text-[14px] font-medium">{formatMoney(o.lines.reduce((n, l) => n + l.quantity * l.unitCost, 0))}</span>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3 text-[12px] text-graphite">
+                    <span className="truncate">{o.supplier.name}</span>
+                    <span className="shrink-0">
+                      {o.status === 'partial' ? `${received} of ${units}` : units} units
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[12px] text-graphite">
+                    <Chip tone={st?.tone ?? 'neutral'}>{st?.label ?? o.status}</Chip>
+                    {isLate ? <Chip tone="critical">Overdue</Chip> : null}
+                    <span>{o.status === 'received' && o.receivedAt ? `Arrived ${formatDate(o.receivedAt)}` : o.expectedAt ? `Expected ${formatDate(o.expectedAt)}` : `Created ${formatDate(o.createdAt)}`}</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="overflow-x-auto max-md:hidden">
             <table className="table">
               <thead>
                 <tr>
@@ -107,6 +137,7 @@ export default async function PurchaseOrdersPage({ searchParams }: Props) {
               </tbody>
             </table>
           </div>
+          </>
         ) : (
           <Empty>{tab.id === 'open' ? 'No open purchase orders. Draft one from Inventory › Reorder, or start a new one.' : 'Nothing here yet.'}</Empty>
         )}
